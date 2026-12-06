@@ -2,7 +2,7 @@
 
 Cari palet warna yang cocok dengan kulitmu, lalu susun outfit dari baju yang sudah ada di lemari.
 
-**Coba langsung -> ** https://angelasiuli.github.io/paletis/
+**Coba langsung ->  https://angelasiuli.github.io/paletis/**
 
 ![Tampilan Paletis di ponsel](img/preview.png)
 
