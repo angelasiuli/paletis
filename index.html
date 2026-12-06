@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3f1f5c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233f1f5c'/%3E%3Cpath d='M32 20v-4a5 5 0 1 1 5 5M32 22 14 38h36z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Paletis: palet warna dan outfit dari lemarimu</title>
+<meta name="description" content="Cek palet warna yang cocok untukmu, scan baju yang kamu punya, lalu susun outfit seminggu dari lemari sendiri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Tokens. White base (no yellow/cream anywhere), cool lilac-grey for soft surfaces. Plum = main core, teal = colour-analysis core,
+   coral = single accent (shuffle, favourite, camera shutter ring). Serif headings from the first mockups, sans from the scanner mockups. */
+:root{
+  --cream:#ffffff; --paper:#ffffff; --ink:#1f1a26; --muted:#675d73; --line:#e7e4ec;
+  --plum:#3f1f5c; --plum-2:#5a3480; --plum-soft:#efe7f6;
+  --teal:#0f6b66; --teal-soft:#e2f1ef;
+  --coral:#c9402c; --coral-soft:#fde9e4;
+  --warn:#8c2f1f; --warn-soft:#fdebe8;
+  --r-card:14px; --r-ctl:10px; --r-sm:6px;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 15px/1.55 var(--sans);padding-bottom:84px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0;color:var(--plum);letter-spacing:-.01em}
+h1{font-size:clamp(1.7rem,5.6vw,2.4rem)}
+h2{font-size:1.25rem}
+h3{font-size:1.02rem}
+p{margin:0}
+a{color:var(--plum)}
+button,a,label,select,summary,[role=button],input[type=checkbox],input[type=radio],input[type=file],input[type=range],input[type=color]{cursor:pointer}
+button:disabled,input:disabled,select:disabled{cursor:not-allowed}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--plum-2);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--muted)}
+.small{font-size:.82rem}
+[hidden]{display:none!important}
+
+/* shell */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0;max-width:760px;margin:0 auto}
+.brand{font:600 1.35rem var(--serif);color:var(--plum);text-decoration:none;letter-spacing:-.02em}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--paper);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.nav .group,.nav .brand{display:none}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;padding:4px 2px;font-size:.68rem;font-weight:600;color:var(--muted);text-decoration:none;border-radius:var(--r-ctl)}
+.nav a svg{width:22px;height:22px}
+.nav a:hover{background:var(--plum-soft);color:var(--plum)}
+.nav a[aria-current=page]{color:var(--plum);background:var(--plum-soft)}
+.nav a[aria-current=page] svg{stroke-width:2.6}
+.nav a.is-warna[aria-current=page]{color:var(--teal);background:var(--teal-soft)}
+main{max-width:760px;margin:0 auto;padding:18px 20px 40px}
+main:focus{outline:none}
+h1:focus{outline:none}
+
+@media (min-width:900px){
+  body{display:grid;grid-template-columns:248px 1fr;padding-bottom:0}
+  .topbar{display:none}
+  .nav{position:sticky;top:0;height:100vh;border-top:0;border-right:1px solid var(--line);padding:28px 16px;display:flex;flex-direction:column}
+  .nav .brand{display:block;font-size:1.7rem;margin:0 8px 26px}
+  .nav ul{display:flex;flex-direction:column;gap:2px}
+  .nav .group{display:block;font-size:.72rem;font-weight:600;color:var(--muted);margin:18px 10px 6px}
+  .nav a{flex-direction:row;justify-content:flex-start;gap:12px;font-size:.92rem;padding:10px 12px;min-height:44px}
+  .nav a svg{width:20px;height:20px}
+  main{padding:40px 40px 60px;width:100%}
+}
+
+/* buttons and fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:var(--r-ctl);border:1.5px solid transparent;font-weight:600;font-size:.95rem;text-decoration:none;background:var(--plum);color:#fff;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--plum-2)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{background:#d9d3df;color:#6a6275}
+.btn.block{display:flex;width:100%}
+.btn.ghost{background:transparent;color:var(--plum);border-color:var(--plum)}
+.btn.ghost:hover{background:var(--plum-soft)}
+.btn.teal{background:var(--teal)}
+.btn.teal:hover{background:#0b5753}
+.btn.teal.ghost{background:transparent;color:var(--teal);border-color:var(--teal)}
+.btn.teal.ghost:hover{background:var(--teal-soft)}
+.btn.coral{background:var(--coral)}
+.btn.coral:hover{background:#ad3322}
+.btn.dark{background:var(--ink)}
+.btn.dark:hover{background:#34293f}
+.btn.sm{min-height:44px;padding:0 14px;font-size:.88rem}
+.linkbtn{background:none;border:0;padding:10px 4px;color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.linkbtn.plum{color:var(--plum)}
+.iconbtn{width:44px;height:44px;display:inline-grid;place-items:center;border-radius:var(--r-ctl);border:1.5px solid var(--line);background:var(--paper);color:var(--muted)}
+.iconbtn:hover{border-color:var(--plum);color:var(--plum)}
+.iconbtn[aria-pressed=true]{background:var(--plum-soft);color:var(--plum);border-color:var(--plum)}
+.iconbtn svg{width:20px;height:20px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:.82rem;font-weight:600;color:var(--muted)}
+.field input[type=text],.field select{min-height:48px;border:1.5px solid var(--line);border-radius:var(--r-ctl);background:var(--paper);padding:0 12px;font:500 .95rem var(--sans);color:var(--ink)}
+.field input[type=text]:hover,.field select:hover{border-color:#cfc5d8}
+.field input[type=color]{width:100%;height:48px;border:1.5px solid var(--line);border-radius:var(--r-ctl);padding:3px;background:var(--paper)}
+.field input[type=range]{accent-color:var(--plum);min-height:44px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1 1 150px}
+.stack>*+*{margin-top:14px}
+.eyebrow{font-size:.8rem;font-weight:600;color:var(--muted)}
+.tag{display:inline-block;font-size:.74rem;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--plum-soft);color:var(--plum)}
+.tag.teal{background:var(--teal-soft);color:var(--teal)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+
+/* views */
+.view-head{margin-bottom:18px}
+.view-head p{margin-top:8px;color:var(--muted);max-width:56ch}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 20px}
+.seg i{height:4px;border-radius:2px;background:var(--line)}
+.seg i.on{background:var(--teal)}
+.stephead{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--muted);font-weight:600}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);padding:18px}
+.panel.soft{background:#f5f3f8;border-color:transparent}
+.panel.warn{background:var(--warn-soft);border-color:#f1c3bb;color:#5a1d12}
+.panel.plum{background:var(--plum-soft);border-color:transparent}
+.panel.coralbox{background:var(--coral-soft);border-color:transparent}
+
+/* home */
+.hero{display:grid;gap:22px;align-items:center;padding:12px 0 8px}
+.hero-art{justify-self:center;width:min(240px,62%);aspect-ratio:1}
+.hero p.lead{color:var(--muted);margin-top:12px;max-width:46ch}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+@media (min-width:720px){.hero{grid-template-columns:1.25fr .75fr}.hero-art{width:100%}}
+.steps{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
+.steps li{border-bottom:1px solid var(--line)}
+.steps a{display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:center;padding:14px 4px;text-decoration:none;color:inherit;min-height:64px}
+.steps a:hover{background:#f5f3f8}
+.steps .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;background:var(--plum-soft);color:var(--plum)}
+.steps .n.done{background:var(--plum);color:#fff}
+.steps .n svg{width:16px;height:16px}
+.steps b{display:block;font-size:.98rem}
+.steps span.d{font-size:.84rem;color:var(--muted)}
+.steps .go{font-size:.82rem;font-weight:600;color:var(--plum)}
+.band{display:grid;gap:14px;margin-top:34px}
+@media (min-width:720px){.band{grid-template-columns:1fr 1fr}}
+.strip{display:flex;border-radius:var(--r-ctl);overflow:hidden;height:46px;margin-top:12px}
+.strip i{flex:1}
+.wipe .linkbtn{padding-left:0}
+.wipe{margin-top:30px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+
+/* color scanner */
+.paperhero{background:#f1eff6;border-radius:var(--r-card);padding:22px;text-align:center}
+.paperhero .sheet{width:128px;aspect-ratio:.72;background:#fff;margin:0 auto 12px;border:2px dashed var(--teal);border-radius:var(--r-sm);display:grid;place-items:center;font-size:.8rem;color:var(--muted);transform:rotate(-3deg)}
+.numlist{list-style:none;margin:0;padding:0}
+.numlist li{display:grid;grid-template-columns:30px 1fr;gap:12px;margin-top:14px}
+.numlist .b{width:28px;height:28px;border-radius:var(--r-sm);background:var(--teal-soft);color:var(--teal);font-weight:700;display:grid;place-items:center}
+.cam{position:relative;width:100%;aspect-ratio:3/4;max-height:68vh;margin:0 auto;background:#e6e3ec;border-radius:var(--r-card);overflow:hidden}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.cam .g{position:absolute;display:grid;place-items:center;font-size:.78rem;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65);border:2px dashed #fff;pointer-events:none}
+.cam .g-face{left:7%;top:25%;width:50%;height:42%;border-radius:50%}
+.cam .g-paper{left:62%;top:30%;width:32%;height:34%;border-radius:var(--r-sm)}
+.cam-msg{position:absolute;inset:auto 12px 12px;background:rgba(31,26,38,.86);color:#fff;border-radius:var(--r-ctl);padding:10px 12px;font-size:.84rem}
+.shutter{width:68px;height:68px;border-radius:50%;border:4px solid var(--coral);background:#fff;padding:0;display:grid;place-items:center}
+.shutter::after{content:"";width:46px;height:46px;border-radius:50%;background:var(--teal)}
+.shutter:hover::after{background:#0b5753}
+.shutter:disabled{border-color:#cfc8d6;opacity:.6}
+.shutter:disabled::after{background:#9aa}
+.shotbar{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px}
+.checklist{list-style:none;margin:18px 0 0;padding:0}
+.checklist li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);color:var(--muted);font-weight:500}
+.checklist .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.checklist li.run{color:var(--ink)}
+.checklist li.run .dot{border-color:var(--teal);border-top-color:transparent;animation:spin .9s linear infinite}
+.checklist li.ok{color:var(--ink)}
+.checklist li.ok .dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.checklist li.ok .dot svg{width:13px;height:13px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .5s}
+.season{font:600 1.3rem var(--serif);color:var(--teal);margin:4px 0 6px}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.sw .c{aspect-ratio:1.15;border-radius:var(--r-ctl);border:1px solid rgba(0,0,0,.08)}
+.sw b{display:block;font-size:.76rem;margin-top:6px;line-height:1.25}
+.sw span{font-size:.7rem;color:var(--muted)}
+.skin{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:.84rem;color:var(--muted)}
+.skin i{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.12);flex:none}
+.seasonpick{display:grid;gap:10px;margin-top:14px}
+.seasonpick button{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-card);padding:12px}
+.seasonpick button:hover{border-color:var(--teal)}
+.mini{display:grid;grid-template-columns:repeat(2,18px);gap:3px}
+.mini i{width:18px;height:18px;border-radius:50%}
+
+/* styles */
+.stylegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.stylecard{position:relative;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-card);padding:16px 14px;min-height:118px;display:flex;flex-direction:column;gap:6px}
+.stylecard:hover{border-color:var(--plum-2)}
+.stylecard b{font:600 1rem var(--serif);color:var(--plum)}
+.stylecard span{font-size:.82rem;color:var(--muted)}
+.stylecard[aria-pressed=true]{background:var(--plum-soft);border-color:var(--plum)}
+.stylecard .ck{position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--plum);color:#fff;display:none;place-items:center}
+.stylecard[aria-pressed=true] .ck{display:grid}
+.stylecard .ck svg{width:13px;height:13px}
+.savebar{margin-top:20px}
+
+/* wardrobe */
+.scanbox{display:grid;gap:18px}
+@media (min-width:720px){.scanbox{grid-template-columns:260px 1fr}}
+.drop{display:grid;place-items:center;text-align:center;gap:8px;min-height:260px;border:2px dashed #cdbfdc;border-radius:var(--r-card);background:var(--paper);padding:18px;overflow:hidden;position:relative}
+.drop:hover{border-color:var(--plum)}
+.drop img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.drop svg{width:34px;height:34px;color:var(--plum)}
+.detect{display:flex;gap:10px;align-items:center;background:var(--teal-soft);color:#0a4f4b;border-radius:var(--r-ctl);padding:10px 12px;font-size:.84rem}
+.detect i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-weight:600;font-size:.86rem}
+.chip:hover{border-color:var(--plum)}
+.chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+.items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.item{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;display:flex;flex-direction:column}
+.item .t{aspect-ratio:1;background:#f5f3f8;position:relative}
+.item .meta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.item b{font-size:.9rem;line-height:1.25}
+.item .meta span{font-size:.78rem;color:var(--muted)}
+.item .acts{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px}
+.thumb{width:100%;height:100%;display:block}
+img.thumb{object-fit:cover}
+.sil{display:grid;place-items:center;width:100%;height:100%}
+.sil svg{width:56%;height:56%}
+.ftag{font-size:.72rem;font-weight:600;color:var(--plum)}
+.empty{border:1.5px dashed #cdbfdc;border-radius:var(--r-card);padding:26px 18px;text-align:center;background:var(--paper)}
+.empty h3{margin-bottom:6px}
+.empty .btn{margin-top:14px}
+
+/* match */
+.anchors{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;margin:0 -2px;scroll-snap-type:x proximity}
+.anchor{flex:none;width:92px;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-card);padding:6px;text-align:center;font-size:.72rem;font-weight:600;scroll-snap-align:start}
+.anchor:hover{border-color:var(--plum-2)}
+.anchor[aria-pressed=true]{border-color:var(--plum);background:var(--plum-soft)}
+.anchor .t{aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;background:#f5f3f8;margin-bottom:4px}
+.anchor span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.combos{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}
+@media (min-width:720px){.combos{grid-template-columns:1fr 1fr}}
+.combo{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);padding:14px}
+.combo header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.combo h3{margin-top:6px}
+.heart{width:44px;height:44px;border:0;background:none;color:var(--muted);display:grid;place-items:center;border-radius:50%;flex:none;margin:-8px -8px 0 0}
+.heart:hover{background:var(--coral-soft);color:var(--coral)}
+.heart svg{width:22px;height:22px}
+.heart[aria-pressed=true]{color:var(--coral)}
+.heart[aria-pressed=true] svg{fill:currentColor}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;background:#f5f3f8;padding:10px;border-radius:var(--r-ctl)}
+.trio figure{margin:0;text-align:center}
+.trio .t{aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;background:#fff}
+.trio figcaption{font-size:.72rem;margin-top:5px;line-height:1.25;color:var(--muted)}
+.combo .foot{display:flex;justify-content:space-between;font-size:.8rem;margin-top:10px;color:var(--muted);gap:8px;flex-wrap:wrap}
+.combo .foot b{color:#1d6b43}
+
+/* schedule */
+.week{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.day{display:grid;grid-template-columns:52px 1fr 44px;gap:12px;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);padding:12px}
+.day.locked{background:var(--plum-soft);border-color:#d8c6ea}
+.date{text-align:center;background:var(--teal-soft);border-radius:var(--r-ctl);padding:6px 0;color:var(--teal);font-size:.7rem;font-weight:700;line-height:1.2}
+.date span{display:block;font:600 1.25rem var(--serif);color:var(--ink)}
+.day select{min-height:44px;border:1.5px solid var(--line);border-radius:var(--r-ctl);padding:0 10px;font:600 .82rem var(--sans);background:var(--paper);color:var(--ink);max-width:100%}
+.look{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.look b{flex:1 1 150px}
+.look .minis{display:flex;gap:4px;flex:none}
+.look .minis .t{width:40px;height:40px;border-radius:var(--r-sm);overflow:hidden;background:#f5f3f8}
+.look b{font-size:.9rem;line-height:1.3}
+.look small{display:block;color:var(--muted);font-weight:400;font-size:.78rem}
+.rr{background:none;border:0;color:var(--plum);font-weight:600;font-size:.8rem;padding:6px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.rr:disabled{color:#8b8296;text-decoration:none}
+
+#toast{position:fixed;left:50%;bottom:98px;transform:translate(-50%,12px);background:var(--ink);color:#fff;padding:12px 16px;border-radius:var(--r-ctl);font-size:.88rem;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:min(92vw,420px);box-shadow:0 8px 24px rgba(31,26,38,.25)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:900px){#toast{bottom:28px;left:calc(50% + 124px)}}
+body.welcome{display:block;padding-bottom:0}
+body.welcome .nav,body.welcome .topbar{display:none}
+body.welcome main{max-width:480px;min-height:calc(100vh - 66px);min-height:calc(100dvh - 66px);display:flex;flex-direction:column;padding:18px 22px 28px}
+.wtop{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.dots{display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{width:22px;border-radius:4px;background:var(--plum)}
+.wbody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:18px 0}
+.wbody .art{width:min(220px,60%);aspect-ratio:1;align-self:center}
+.wfoot{display:grid;gap:10px}
+.feat{list-style:none;margin:6px 0 0;padding:0}
+.feat li{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.feat li:last-child{border-bottom:0}
+.feat .b{width:32px;height:32px;border-radius:var(--r-ctl);background:var(--plum-soft);color:var(--plum);font-weight:700;display:grid;place-items:center}
+.feat li:nth-child(1) .b{background:var(--teal-soft);color:var(--teal)}
+.aim{background:var(--plum-soft);border-radius:var(--r-card);padding:20px;margin-top:6px}
+.aim h2{color:var(--plum)}
+.aim ol{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.aim li{display:grid;grid-template-columns:28px 1fr;gap:12px}
+.aim li .b{width:26px;height:26px;border-radius:50%;background:var(--plum);color:#fff;font-weight:700;font-size:.8rem;display:grid;place-items:center}
+.aim li b{display:block;color:var(--ink)}
+.aim li span.d{font-size:.86rem;color:#3b2556}
+.aim .ans{margin-top:16px;padding-top:14px;border-top:1px solid #d8c6ea;color:#3b2556}
+.aim .src{font-size:.78rem;margin-top:10px;color:#4a3a63}
+.fq-h{margin:30px 0 4px}
+.fq{border-bottom:1px solid var(--line)}
+.fq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:56px;padding:10px 4px;font-weight:600}
+.fq summary::-webkit-details-marker{display:none}
+.fq summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--plum);border-bottom:2px solid var(--plum);transform:rotate(45deg);margin-right:4px}
+.fq[open] summary::after{transform:rotate(-135deg)}
+.fq summary:hover{color:var(--plum)}
+.fq .fb{padding:0 4px 18px;color:var(--muted);max-width:62ch}
+.fq .fb p+p{margin-top:8px}
+.faqrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;padding:16px;border:1.5px solid var(--line);border-radius:var(--r-card);text-decoration:none;color:inherit;min-height:64px}
+.faqrow:hover{border-color:var(--plum)}
+.faqrow b{display:block;color:var(--plum)}
+.faqrow span{font-size:.84rem;color:var(--muted)}
+.nav li.desk{display:none}
+@media (min-width:900px){.nav li.desk{display:block}}
+.exd{margin-top:12px}
+.exd summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:.88rem;color:var(--plum);text-decoration:underline;text-underline-offset:3px}
+label:focus-within{outline:3px solid var(--plum-2);outline-offset:2px;border-radius:var(--r-ctl)}
+.cam .g span{background:rgba(31,26,38,.72);padding:2px 8px;border-radius:var(--r-sm)}
+.example{margin:14px 0 0}
+.example img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-card);background:#f5f3f8}
+.example figcaption{font-size:.78rem;color:var(--muted);margin-top:6px}
+.lang{display:inline-flex;border:1.5px solid var(--line);border-radius:var(--r-ctl);overflow:hidden;background:var(--paper)}
+.lang button{min-width:44px;min-height:44px;border:0;background:transparent;font-weight:700;font-size:.8rem;color:var(--muted)}
+.lang button:hover{background:var(--plum-soft);color:var(--plum)}
+.lang button[aria-pressed=true]{background:var(--plum);color:#fff}
+.navlang{display:none;margin:auto 8px 0;align-self:flex-start}
+body.welcome .topbar{display:flex;justify-content:flex-end;max-width:480px;padding:10px 22px 0}
+body.welcome .topbar .brand{display:none}
+@media (min-width:900px){.navlang{display:inline-flex}.nav .lang-wrap{margin-top:auto}}
+.purpose{font-size:.86rem;color:var(--muted);margin-top:10px;padding:10px 12px;background:#f5f3f8;border-radius:var(--r-ctl)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3zM9.5 20v-6h5v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></symbol>
+    <symbol id="i-warna" viewBox="0 0 24 24"><path d="M12 3c4.2 5 6.5 8.3 6.5 11.2a6.5 6.5 0 0 1-13 0C5.5 11.300 7.800 8 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></symbol>
+    <symbol id="i-gaya" viewBox="0 0 24 24"><path d="M12 9V7.500a2.200 2.200 0 1 1 2.200 2.200M12 9.500 2.800 17.500h18.400z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3.500 8V3.500H8M16 3.500h4.500V8M20.500 16v4.500H16M8 20.500H3.500V16M7 12h10" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-match" viewBox="0 0 24 24"><path d="M3.500 3.500h10v10h-10zM10.500 10.500h10v10h-10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></symbol>
+    <symbol id="i-jadwal" viewBox="0 0 24 24"><path d="M3.500 5.500h17v15h-17zM3.500 10.500h17M8 3v5M16 3v5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-faq" viewBox="0 0 24 24"><path d="M3.500 3.500h17v17h-17zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 16.500v.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5.500 11h13v9.500h-13zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><path d="M5.500 11h13v9.500h-13zM8.500 11V8a3.500 3.500 0 0 1 6.700-1.500" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.500 4.200 12.600A4.600 4.600 0 0 1 12 7.300a4.600 4.600 0 0 1 7.800 5.300z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l2.500-2.500M13.500 9.500 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7.500h4l1.500-2.500h7L17 7.500h4v12H3zM12 17a3.800 3.800 0 1 0 0-7.600 3.800 3.800 0 0 0 0 7.600z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.500h16M9.500 6.500V4h5v2.500M6 6.500l1 14h10l1-14M10 10.500v6M14 10.500v6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar"><a class="brand" href="#/home">Paletis</a><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id" aria-pressed="true">ID</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></header>
+
+<nav class="nav" aria-label="Navigasi utama">
+  <a class="brand" href="#/home">Paletis</a>
+  <ul>
+    <li><a href="#/home" data-r="home"><svg aria-hidden="true"><use href="#i-home"/></svg>Beranda</a></li>
+    <li class="group" aria-hidden="true">1. Kenali warnamu</li>
+    <li><a class="is-warna" href="#/warna" data-r="warna"><svg aria-hidden="true"><use href="#i-warna"/></svg>Palet</a></li>
+    <li class="group" aria-hidden="true">2. Susun outfit</li>
+    <li><a href="#/gaya" data-r="gaya"><svg aria-hidden="true"><use href="#i-gaya"/></svg>Gaya</a></li>
+    <li><a href="#/scan" data-r="scan"><svg aria-hidden="true"><use href="#i-scan"/></svg>Lemari</a></li>
+    <li><a href="#/match" data-r="match"><svg aria-hidden="true"><use href="#i-match"/></svg>Outfit</a></li>
+    <li><a href="#/jadwal" data-r="jadwal"><svg aria-hidden="true"><use href="#i-jadwal"/></svg>Jadwal</a></li>
+    <li class="group desk" aria-hidden="true">Bantuan</li>
+    <li class="desk"><a href="#/faq" data-r="faq"><svg aria-hidden="true"><use href="#i-faq"/></svg>FAQ</a></li>
+  </ul>
+  <div class="lang navlang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id" aria-pressed="true">ID</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+</nav>
+
+<main id="main" tabindex="-1"><noscript><p>Paletis butuh JavaScript aktif untuk berjalan.</p></noscript></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------- state ---------- */
+const KEY = "paletis.v1";
+let S = { styles: [], palette: null, wardrobe: [], favs: [], anchor: null, schedule: null, welcomed: false };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("padu.v1")) || {}); } catch (e) {}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch (e) { toast("Penyimpanan di browser penuh. Hapus beberapa item lalu coba lagi."); return false; }
+}
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ico = (n, cls = "") => `<svg class="${cls}" aria-hidden="true" width="20" height="20"><use href="#i-${n}"/></svg>`;
+let toastT;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = typeof tr === "function" ? tr(msg) : msg; t.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3200);
+}
+
+/* ---------- data ---------- */
+const PALETTES = {
+  "Warm Autumn": { desc: "Warna hangat dan lembut dengan undertone keemasan.", colors: [["Olive","#6B7040"],["Terakota","#B95C3E"],["Mustard","#D1A234"],["Cokelat Tua","#5B3A29"],["Krem","#EBDDBE"],["Hijau Botol","#2F5D4B"],["Bata","#9C4A34"],["Salem","#E9B08D"]] },
+  "Warm Spring": { desc: "Warna cerah dan hangat, segar seperti sinar pagi.", colors: [["Koral","#F2705A"],["Persik","#F6B48A"],["Kuning Jagung","#F2C94C"],["Hijau Daun","#7DB04A"],["Tosca Hangat","#2FA39A"],["Krem Gading","#F6E8C8"],["Karamel","#B77842"],["Oranye Bata","#E07B39"]] },
+  "Cool Summer": { desc: "Warna sejuk dan lembut, cenderung pastel keabuan.", colors: [["Biru Debu","#7C9CC4"],["Lavender","#A99BCF"],["Mawar Dusty","#C98BA3"],["Abu Kebiruan","#8794A6"],["Sage Dingin","#8DA9A0"],["Putih Salju","#F1F3F7"],["Biru Dongker","#3F5278"],["Plum Muda","#8E6A92"]] },
+  "Deep Winter": { desc: "Kontras tegas: hitam, putih, dan warna jewel yang pekat.", colors: [["Hitam","#14121A"],["Putih Murni","#FFFFFF"],["Navy","#1B2A5C"],["Merah Anggur","#8C1D40"],["Zamrud","#0F6B4F"],["Fuchsia","#B2236B"],["Abu Arang","#3B3B45"],["Biru Es","#CFE3F5"]] }
+};
+const STYLES = [
+  { id: "casual", name: "Casual Light", desc: "Santai, nyaman untuk kelas harian", f: [1, 3] },
+  { id: "working", name: "Working Casual", desc: "Rapi sopan untuk presentasi dan asisten lab", f: [3, 4] },
+  { id: "minimal", name: "Minimal / Clean", desc: "Simpel, esensial, tanpa motif ramai", f: [2, 4], lowSat: true },
+  { id: "soft", name: "Soft / Feminine", desc: "Warna pastel lembut dan layering manis", f: [2, 4], light: true },
+  { id: "street", name: "Street / Urban", desc: "Oversized, sneaker-friendly, dinamis", f: [1, 2], dark: true },
+  { id: "edgy", name: "Edgy", desc: "Bold, aksen monokrom dan kulit", f: [2, 4], dark: true, lowSat: true }
+];
+const CATS = ["Atasan", "Bawahan", "Alas kaki"];
+const FORMAL = ["", "Santai", "Kasual", "Semi-formal", "Rapi", "Formal"];
+const EVENTS = { "Kuliah": 2.5, "Presentasi": 4, "Organisasi": 3, "Santai": 1.5, "Acara formal": 5 };
+const COLORNAMES = [["Putih Tulang","#f1ede4"],["Putih","#ffffff"],["Krem","#ebddbe"],["Beige","#d9c3a0"],["Cokelat Muda","#a47a55"],["Cokelat Tua","#5b3a29"],["Hitam","#1d1b20"],["Abu-abu","#8d8b92"],["Abu Tua","#4a4850"],["Navy","#1f2a52"],["Biru Denim","#3f5a85"],["Biru Muda","#a9c4e4"],["Hijau Sage","#9aae92"],["Hijau Olive","#6b7040"],["Hijau Tua","#2f5d4b"],["Merah","#b3262e"],["Bata","#9c4a34"],["Terakota","#b95c3e"],["Oranye","#e07b39"],["Kuning Mustard","#d1a234"],["Pink Muda","#efc3cc"],["Mauve","#a8798c"],["Ungu","#5b3a7a"],["Lavender","#b9aedb"],["Salem","#e9b08d"],["Tosca","#2f9a93"]];
+const SAMPLES = [
+  ["Kemeja Putih Oversize","Atasan","#f1ede4",3],["Kaos Sage","Atasan","#9aae92",1],["Blus Krem","Atasan","#ebddbe",4],["Kaos Hitam Polos","Atasan","#1d1b20",1],
+  ["Celana Krem","Bawahan","#e3d5b8",3],["Jeans Denim","Bawahan","#3f5a85",2],["Celana Hitam Polos","Bawahan","#1d1b20",4],
+  ["Sneakers Putih","Alas kaki","#f4f2ee",1],["Loafers Cokelat","Alas kaki","#6b4a36",4],["Flat Shoes Hitam","Alas kaki","#1d1b20",3]
+];
+
+/* ---------- color math ---------- */
+const hex2rgb = h => { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); };
+const rgb2hex = (r, g, b) => "#" + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+function rgb2lab(r, g, b) {
+  const f = v => { v /= 255; return v > .04045 ? Math.pow((v + .055) / 1.055, 2.4) : v / 12.92; };
+  const R = f(r), G = f(g), B = f(b);
+  let x = (R * .4124 + G * .3576 + B * .1805) / .95047, y = R * .2126 + G * .7152 + B * .0722, z = (R * .0193 + G * .1192 + B * .9505) / 1.08883;
+  const g2 = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  x = g2(x); y = g2(y); z = g2(z);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+const lab = h => rgb2lab(...hex2rgb(h));
+const dE = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+function hsl(h) {
+  let [r, g, b] = hex2rgb(h).map(v => v / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  let hh = 0, s = 0;
+  if (d) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    hh = (hh * 60 + 360) % 360;
+  }
+  return { h: hh, s, l };
+}
+function colorName(hex) {
+  const L = lab(hex); let best = COLORNAMES[0], bd = 1e9;
+  for (const c of COLORNAMES) { const d = dE(L, lab(c[1])); if (d < bd) { bd = d; best = c; } }
+  return best[0];
+}
+function inPalette(hex) {
+  if (!S.palette) return false;
+  const L = lab(hex);
+  return S.palette.colors.some(c => dE(L, lab(c[1])) < 24);
+}
+
+/* ---------- wardrobe logic ---------- */
+const byId = id => S.wardrobe.find(i => i.id === id);
+const resolve = ids => { const it = ids && ids.map(byId); return it && it.every(Boolean) ? it : null; };
+const keyOf = ids => ids.join("|");
+function catItems(c) { return S.wardrobe.filter(i => i.cat === c); }
+function wardrobeReady() { return CATS.every(c => catItems(c).length); }
+function missingCats() { return CATS.filter(c => !catItems(c).length); }
+function allCombos() {
+  const out = [];
+  for (const t of catItems("Atasan")) for (const b of catItems("Bawahan")) for (const s of catItems("Alas kaki")) out.push([t, b, s]);
+  return out;
+}
+function hueDiff(a, b) { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+function styleFit(items, st) {
+  const avgF = items.reduce((a, i) => a + i.formality, 0) / items.length;
+  const hs = items.map(i => hsl(i.hex));
+  let s = (avgF >= st.f[0] - .3 && avgF <= st.f[1] + .3) ? 1.2 : 0;
+  const avgS = hs.reduce((a, c) => a + c.s, 0) / 3, avgL = hs.reduce((a, c) => a + c.l, 0) / 3;
+  if (st.lowSat && avgS < .28) s += 1;
+  if (st.light && avgL > .6) s += 1;
+  if (st.dark && avgL < .4) s += 1;
+  return s;
+}
+function scoreCombo(items, target) {
+  const fs = items.map(i => i.formality);
+  let s = 3 - Math.min(Math.max(...fs) - Math.min(...fs), 3);
+  if (target != null) s += 3 - Math.min(Math.abs(fs.reduce((a, b) => a + b) / 3 - target) * 1.5, 3);
+  const hs = items.map(i => hsl(i.hex));
+  const loud = hs.filter(c => c.s > .4 && c.l > .2 && c.l < .85);
+  if (loud.length >= 3) s -= 2;
+  else if (loud.length === 2) { const d = hueDiff(loud[0].h, loud[1].h); s += (d < 35 || Math.abs(d - 180) < 30) ? 1 : -2; }
+  else s += 1;
+  if (S.palette) s += items.filter(i => inPalette(i.hex)).length * .7;
+  if (S.styles.length) s += Math.max(...S.styles.map(id => styleFit(items, STYLES.find(x => x.id === id))));
+  return s;
+}
+function bestStyle(items) {
+  const pool = S.styles.length ? STYLES.filter(s => S.styles.includes(s.id)) : STYLES;
+  let best = pool[0], bs = -1;
+  for (const st of pool) { const v = styleFit(items, st); if (v > bs) { bs = v; best = st; } }
+  return best.name;
+}
+function thumb(it) {
+  if (it.img) return `<img class="thumb" src="${it.img}" alt="" width="160" height="160">`;
+  const P = { "Atasan": "M9 3 3 6l2 5 3-1v11h8V10l3 1 2-5-6-3c-.5 1.5-1.8 2.500-3 2.500S9.500 4.500 9 3z", "Bawahan": "M7 3h10l1 18h-5l-1-12-1 12H6z", "Alas kaki": "M3 15c3 0 4-2 5-5l3 2c1 1 3 1.500 6 2.500 2 .6 4 1 4 3v1H3z" };
+  return `<div class="sil" role="img" aria-label="${esc(it.cat)} warna ${esc(colorName(it.hex))}"><svg viewBox="0 0 24 24"><path d="${P[it.cat]}" fill="${it.hex}" stroke="rgba(31,26,38,.35)" stroke-width=".7" stroke-linejoin="round"/></svg></div>`;
+}
+function fDots(n) { return `<span aria-label="Formalitas ${n} dari 5: ${FORMAL[n]}">${"●".repeat(n)}<span style="opacity:.25">${"●".repeat(5 - n)}</span></span>`; }
+function savingTip() {
+  if (!S.wardrobe.length) return null;
+  const counts = CATS.map(c => catItems(c).length);
+  const minC = Math.min(...counts), cat = CATS[counts.indexOf(minC)];
+  const others = counts.filter((_, i) => CATS[i] !== cat);
+  const gain = others.reduce((a, b) => a * b, 1);
+  if (!gain) return null;
+  const word = cat === "Atasan" ? "atasan netral (putih, krem, atau hitam)" : cat === "Bawahan" ? "celana atau rok netral (hitam atau krem)" : "sepatu netral (putih atau hitam)";
+  return { text: `Tambah 1 ${word}: lemarimu membuka ${gain} kombinasi baru tanpa belanja banyak.`, gain };
+}
+
+/* ---------- schedule ---------- */
+const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+function weekDates() {
+  const d = new Date(); const dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow);
+  return DAYS.map((_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return x; });
+}
+function defaultSchedule() { return DAYS.map((_, i) => ({ event: i < 5 ? "Kuliah" : "Santai", locked: false, combo: null })); }
+function pickFor(day, used, avoidKey) {
+  const target = EVENTS[day.event] ?? 2.5;
+  const rep = c => c.reduce((a, i) => a + (used.count[i.id] || 0), 0);
+  let pool = allCombos().filter(c => keyOf(c.map(i => i.id)) !== avoidKey && !used.keys.has(keyOf(c.map(i => i.id))));
+  if (!pool.length) pool = allCombos();
+  const scored = pool
+    .map(c => ({ c, s: scoreCombo(c, target) - rep(c) * 1.4 + Math.random() * 1.2 })).sort((a, b) => b.s - a.s);
+  const pick = scored[0] || allCombos().map(c => ({ c }))[0];
+  return pick ? pick.c.map(i => i.id) : null;
+}
+function genSchedule(only) {
+  if (!wardrobeReady()) return false;
+  if (!S.schedule) S.schedule = defaultSchedule();
+  const used = { count: {}, keys: new Set() };
+  const mark = ids => { used.keys.add(keyOf(ids)); ids.forEach(id => { used.count[id] = (used.count[id] || 0) + 1; }); };
+  S.schedule.forEach((d, i) => { if (i !== only && resolve(d.combo) && (d.locked || only != null)) mark(d.combo); });
+  const favs = S.favs.filter(k => resolve(k.split("|").map(Number))).map(k => k.split("|").map(Number));
+  S.schedule.forEach((d, i) => {
+    if (only != null && only !== i) return;
+    if (d.locked && resolve(d.combo)) return;
+    let combo = null;
+    if (only == null && favs.length) { const f = favs.find(c => !used.count[c[0]]); if (f) { combo = f; favs.splice(favs.indexOf(f), 1); } }
+    d.combo = combo || pickFor(d, used, only != null ? keyOf(d.combo || []) : "");
+    if (d.combo) mark(d.combo);
+  });
+  save(); return true;
+}
+
+/* ---------- router ---------- */
+const main = $("#main");
+const VIEWS = {}, TITLES = { faq: "Pertanyaan umum", home: "Beranda", warna: "Palet warna", welcome: "Selamat datang", gaya: "Gaya", scan: "Lemari", match: "Outfit", jadwal: "Jadwal outfit" };
+function go(n) { location.hash = "#/" + n; }
+function route() {
+  stopCam();
+  const n = location.hash.replace("#/", "") || "home";
+  const name = VIEWS[n] ? n : "home";
+  if (!SEEN && name !== "welcome") { location.hash = "#/welcome"; return; }
+  document.body.classList.toggle("welcome", name === "welcome");
+  curRoute = name; document.title = tr(TITLES[name]) + " | Paletis";
+  document.querySelectorAll(".nav a[data-r]").forEach(a => a.getAttribute("data-r") === name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  main.onclick = main.onchange = main.oninput = null;
+  VIEWS[name](main);
+  window.scrollTo(0, 0);
+  const h = main.querySelector("h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- i18n (source strings are Indonesian; English is applied to the rendered DOM) ---------- */
+let LANG = "id";
+try { LANG = localStorage.getItem("paletis.lang") === "en" ? "en" : "id"; } catch (e) {}
+const EN = {
+  "Beranda":"Home","1. Kenali warnamu":"1. Find your colors","Palet":"Palette","2. Susun outfit":"2. Build outfits","Gaya":"Style","Lemari":"Closet","Outfit":"Outfits","Jadwal":"Schedule","Navigasi utama":"Main navigation",
+  "Palet warna":"Color palette","Selamat datang":"Welcome","Jadwal outfit":"Outfit schedule",
+  "Pakai yang sudah ada, tampil percaya diri.":"Wear what you already own, look confident.",
+  "Temukan warna yang cocok dengan kulitmu, lalu susun outfit dari baju di lemarimu sendiri.":"Find the colors that suit your skin, then build outfits from the clothes already in your closet.",
+  "Lanjut":"Next","Paletis bisa apa?":"What can Paletis do?","Cek palet warna":"Check your color palette",
+  "Pegang kertas putih di samping wajah, foto, dan kamu dapat 8 warna yang cocok dengan kulitmu.":"Hold a white sheet of paper next to your face, take a photo, and get 8 colors that suit your skin.",
+  "Isi lemari digital":"Fill your digital closet","Foto atau unggah baju yang kamu punya. Warnanya terbaca otomatis.":"Photograph or upload the clothes you own. Colors are read automatically.",
+  "Susun outfit dan jadwal":"Build outfits and a schedule","Dapat kombinasi atasan, bawahan, dan sepatu dari lemarimu, lalu jadwal pakaian seminggu.":"Get top, bottom, and shoe combinations from your closet, then a week of outfits.",
+  "Sebelum mulai":"Before you start","Selembar kertas putih":"A white sheet of paper","HVS atau halaman buku yang bersih, untuk membaca warna cahaya kamarmu.":"Plain printer paper or a clean notebook page, to read the color of your room light.",
+  "Beberapa baju":"A few clothes","Minimal 1 atasan, 1 bawahan, dan 1 sepatu supaya outfit bisa disusun.":"At least 1 top, 1 bottom, and 1 pair of shoes so outfits can be built.",
+  "Tanpa akun. Palet, foto baju, dan jadwal tersimpan di browser ini saja dan tidak dikirim ke server.":"No account needed. Your palette, clothing photos, and schedule stay in this browser and are never sent to a server.",
+  "Cek palet warnaku":"Check my color palette","Lewati, lihat beranda dulu":"Skip, take me home","Kembali":"Back","Lewati":"Skip","Gantungan baju di dalam lingkaran":"A clothes hanger inside a circle",
+  "Pegang kertas putih di samping wajah, sekitar 90 detik":"Hold white paper next to your face, about 90 seconds","Pilih gayamu":"Choose your style",
+  "Pilih 1 sampai 3 gaya, dipakai untuk mengurutkan saran outfit":"Pick 1 to 3 styles, used to rank outfit suggestions","Foto atau unggah atasan, bawahan, dan sepatu":"Photograph or upload tops, bottoms, and shoes",
+  "Lihat outfit dari lemarimu":"See outfits from your closet","Kombinasi dari baju yang sudah kamu punya":"Combinations from clothes you already own","Susun jadwal seminggu":"Plan your week",
+  "Jadwal minggu ini sudah ada":"This week's schedule is ready","Outfit tiap hari disesuaikan dengan acara":"Daily outfits matched to your events","Buka jadwal minggu ini":"Open this week's schedule",
+  "Paletis mencari warna yang cocok dengan kulitmu, lalu menyusun outfit dari baju di lemarimu sendiri.":"Paletis finds the colors that suit your skin, then builds outfits from the clothes in your own closet.",
+  "5 langkah, urut dari atas":"5 steps, in order from the top","Buka":"Open","Mulai":"Start","Semua data disimpan di browser ini saja.":"All data stays in this browser.","Lihat pengantar":"View intro","Hapus semua data":"Delete all data",
+  "Hapus palet, gaya, lemari, dan jadwal dari browser ini?":"Delete your palette, styles, closet, and schedule from this browser?","Semua data sudah dihapus.":"All data deleted.",
+  "Putih polos":"Plain white","Kertas putih jadi acuan warna cahaya di kamarmu":"White paper is the reference for the color of light in your room","Temukan palet warna yang cocok untukmu":"Find the color palette that suits you",
+  "Palet warna membantumu memilih baju yang selaras dengan warna kulitmu. Selesai sekitar 90 detik, tanpa akun.":"A color palette helps you pick clothes that harmonize with your skin tone. Takes about 90 seconds, no account.",
+  "Hasilnya dipakai untuk menandai baju yang cocok di Lemari dan Outfit.":"The result is used to tag matching clothes in Closet and Outfits.","Yang kamu dapat":"What you get",
+  "Delapan warna yang cocok dengan kulitmu, dan penanda baju di lemarimu yang warnanya dekat palet itu.":"Eight colors that suit your skin, plus a tag on clothes in your closet whose colors are close to that palette.",
+  "Siapkan kertas putih untuk koreksi cahaya. Foto diproses di perangkatmu dan tidak diunggah.":"Get a white sheet of paper to correct for lighting. Photos are processed on your device and never uploaded.",
+  "Mulai Analisis":"Start analysis","Pilih musim warna manual":"Pick your color season manually","Siapkan dulu dua hal":"Prepare two things first",
+  "HVS atau halaman buku catatan yang bersih, tanpa tulisan atau gambar.":"Plain printer paper or a clean notebook page, with no writing or drawings.","Cahaya yang menghadap wajah":"Light facing your face",
+  "Hadap jendela atau lampu kamar. Hindari cahaya dari belakang.":"Face a window or room light. Avoid light from behind.","Tangan jadi repot?":"Hands full?",
+  "Sandarkan ponsel ke tembok atau tumpukan buku, lalu pegang kertas di samping wajah.":"Lean your phone against a wall or a stack of books, then hold the paper next to your face.",
+  "Belum punya kertas putih? Ambil dulu satu. Halaman buku catatan putih juga bisa.":"No white paper yet? Grab one first. A white notebook page works too.","Saya sudah siap":"I'm ready",
+  "Persiapan":"Preparation","Foto":"Photo","Kalibrasi":"Calibration","Hasil":"Result","Pilih manual":"Manual pick",
+  "Wajah":"Face","Kertas putih":"White paper","Membuka kamera...":"Opening camera...","Pegang kertas di samping wajah. Pastikan seluruh sisi kertas masuk kotak.":"Hold the paper next to your face. Make sure every edge of the paper is inside the box.",
+  "Ambil foto":"Take photo","Kertas tidak terlihat jelas?":"Can't see the paper clearly?","Dekatkan kertas ke wajah, pastikan semua sisinya masuk kotak, dan hindari bayangan di atas kertas. Gunakan kertas yang tidak kusut.":"Move the paper closer to your face, make sure all edges are in the box, and avoid shadows on the paper. Use paper that isn't crumpled.",
+  "Unggah foto":"Upload photo","Foto tidak bisa dibaca":"Photo can't be read","Gunakan file JPG atau PNG, lalu coba lagi.":"Use a JPG or PNG file, then try again.","Kertas belum terlihat":"Paper not detected",
+  "Dekatkan kertas ke wajah, pastikan semua sisinya masuk kotak, dan hindari bayangan di atas kertas.":"Move the paper closer to your face, make sure all edges are in the box, and avoid shadows on the paper.",
+  "Wajah terlalu gelap":"Face is too dark","Hadapkan wajah ke jendela atau lampu supaya warna kulit terbaca.":"Face a window or lamp so your skin tone can be read.",
+  "Browser ini tidak mendukung kamera. Gunakan tombol Unggah foto.":"This browser doesn't support the camera. Use the Upload photo button.",
+  "Kamera tidak bisa dibuka (izin ditolak atau tidak ada kamera). Kamu tetap bisa mengunggah foto.":"The camera can't be opened (permission denied or no camera). You can still upload a photo.",
+  "Menyesuaikan warna dengan kertas putih":"Matching colors to the white paper","Membaca warna kertas putih":"Reading the white paper's color","Mengoreksi cahaya kamar":"Correcting the room lighting","Mencocokkan palet dengan warna kulit":"Matching the palette to your skin tone",
+  "Lanjut otomatis ke hasil. Tidak perlu menekan apa pun.":"Continues to the result automatically. No need to tap anything.","Pilih musim warna":"Pick your color season",
+  "Kalau sudah tahu musim warnamu atau kamera tidak tersedia, pilih langsung.":"If you already know your color season or no camera is available, just pick one.","Palet warnamu":"Your color palette",
+  "Dipilih manual, bukan hasil analisis foto.":"Picked manually, not from photo analysis.","Ini perkiraan dari satu foto. Cahaya dan kualitas kamera memengaruhi hasil, jadi ulangi di tempat terang kalau terasa kurang pas.":"This is an estimate from one photo. Light and camera quality affect the result, so retake in a bright place if it feels off.",
+  "Selesai":"Done","Ulangi kalibrasi":"Redo calibration","Palet tersimpan. Baju yang cocok akan ditandai.":"Palette saved. Matching clothes will be tagged.",
+  "Terakota":"Terracotta","Cokelat Tua":"Dark Brown","Krem":"Cream","Hijau Botol":"Bottle Green","Bata":"Brick","Salem":"Salmon","Koral":"Coral","Persik":"Peach","Kuning Jagung":"Corn Yellow","Hijau Daun":"Leaf Green","Tosca Hangat":"Warm Teal","Krem Gading":"Ivory Cream","Karamel":"Caramel","Oranye Bata":"Brick Orange",
+  "Biru Debu":"Dusty Blue","Mawar Dusty":"Dusty Rose","Abu Kebiruan":"Bluish Grey","Sage Dingin":"Cool Sage","Putih Salju":"Snow White","Biru Dongker":"Dark Blue","Plum Muda":"Light Plum","Hitam":"Black","Putih Murni":"Pure White","Merah Anggur":"Wine Red","Zamrud":"Emerald","Abu Arang":"Charcoal","Biru Es":"Ice Blue",
+  "Putih Tulang":"Off-white","Putih":"White","Cokelat Muda":"Light Brown","Abu-abu":"Grey","Abu Tua":"Dark Grey","Biru Denim":"Denim Blue","Biru Muda":"Light Blue","Hijau Sage":"Sage Green","Hijau Olive":"Olive Green","Hijau Tua":"Dark Green","Merah":"Red","Oranye":"Orange","Kuning Mustard":"Mustard Yellow","Pink Muda":"Light Pink","Ungu":"Purple","Tosca":"Teal",
+  "Warna hangat dan lembut dengan undertone keemasan.":"Warm, soft colors with a golden undertone.","Warna cerah dan hangat, segar seperti sinar pagi.":"Bright, warm colors, fresh like morning light.","Warna sejuk dan lembut, cenderung pastel keabuan.":"Cool, soft colors leaning toward greyish pastels.","Kontras tegas: hitam, putih, dan warna jewel yang pekat.":"Strong contrast: black, white, and deep jewel tones.",
+  "Santai, nyaman untuk kelas harian":"Relaxed and comfy for everyday classes","Rapi sopan untuk presentasi dan asisten lab":"Neat and polite for presentations and lab assistant duty","Simpel, esensial, tanpa motif ramai":"Simple, essential, no busy patterns","Warna pastel lembut dan layering manis":"Soft pastels and sweet layering","Oversized, sneaker-friendly, dinamis":"Oversized, sneaker-friendly, dynamic","Bold, aksen monokrom dan kulit":"Bold, monochrome and leather accents",
+  "Gaya apa yang menarik perhatianmu?":"Which style catches your eye?","Pilih 1 sampai 3 gaya. Bisa diubah kapan saja.":"Pick 1 to 3 styles. You can change them anytime.","Gaya dipakai untuk mengurutkan saran outfit. Isi lemarimu tidak berubah.":"Style is used to rank outfit suggestions. Your closet doesn't change.",
+  "Pilih minimal 1 gaya":"Pick at least 1 style","Maksimal 3 gaya. Lepas satu dulu untuk mengganti.":"Max 3 styles. Deselect one first to swap.","Gaya tersimpan.":"Styles saved.",
+  "Foto atau unggah satu baju. Warnanya terbaca otomatis, kamu tinggal cek dan simpan.":"Photograph or upload one piece of clothing. The color is read automatically, you just check and save.",
+  "Semua baju di sini jadi bahan untuk menyusun outfit. Butuh minimal 1 atasan, 1 bawahan, dan 1 sepatu.":"Everything here becomes material for building outfits. You need at least 1 top, 1 bottom, and 1 pair of shoes.",
+  "Foto baju yang dipilih":"Selected clothing photo","Ambil atau unggah foto":"Take or upload a photo","Letakkan baju di permukaan polos dengan cahaya rata":"Lay the clothing on a plain surface with even light",
+  "Warna terdeteksi:":"Detected color:",". Kurang pas? Ubah di bawah.":". Not quite right? Change it below.","Tanpa foto pun bisa: isi nama dan pilih warnanya manual.":"No photo needed: type a name and pick the color manually.",
+  "Nama baju":"Item name","Misal: kemeja putih oversize":"E.g. oversized white shirt","Kategori":"Category","Warna":"Color","Atasan":"Tops","Bawahan":"Bottoms","Alas kaki":"Shoes","Semua":"All","Simpan ke lemari":"Save to closet","Filter kategori":"Category filter",
+  "Contoh":"Sample","Cocok palet":"Matches palette","Tidak ada item di kategori ini":"No items in this category","Lemarimu masih kosong":"Your closet is empty","Tambah baju di kategori ini lewat form di atas.":"Add clothes in this category using the form above.",
+  "Scan minimal 1 atasan, 1 bawahan, dan 1 alas kaki. Atau coba dulu dengan 10 item contoh.":"Add at least 1 top, 1 bottom, and 1 pair of shoes. Or try it first with 10 sample items.","Muat 10 item contoh":"Load 10 sample items","Hapus semua item contoh":"Delete all sample items",
+  "Lanjut: lihat outfit dari lemarimu":"Next: see outfits from your closet","Outfit baru bisa disusun setelah ketiga kategori ada.":"Outfits can be built once all three categories have items.",
+  "Item dihapus.":"Item deleted.","10 item contoh dimuat. Hapus kapan saja.":"10 sample items loaded. Delete them anytime.","Item contoh dihapus.":"Sample items deleted.","Isi nama baju dulu.":"Enter an item name first.","Foto tidak bisa dibaca. Coba file JPG atau PNG.":"Photo can't be read. Try a JPG or PNG file.",
+  "Penyimpanan di browser penuh. Hapus beberapa item lalu coba lagi.":"Browser storage is full. Delete some items and try again.",
+  "Kemeja Putih Oversize":"Oversized White Shirt","Kaos Sage":"Sage T-shirt","Blus Krem":"Cream Blouse","Kaos Hitam Polos":"Plain Black T-shirt","Celana Krem":"Cream Trousers","Jeans Denim":"Denim Jeans","Celana Hitam Polos":"Plain Black Trousers","Sneakers Putih":"White Sneakers","Loafers Cokelat":"Brown Loafers","Flat Shoes Hitam":"Black Flats",
+  "Santai":"Relaxed","Kasual":"Casual","Rapi":"Neat","Kuliah":"Class","Presentasi":"Presentation","Organisasi":"Club activity","Acara formal":"Formal event",
+  "Belum ada baju untuk dipadukan":"No clothes to combine yet","Lemari belum lengkap":"Closet incomplete","Butuh minimal 1 atasan, 1 bawahan, dan 1 alas kaki.":"You need at least 1 top, 1 bottom, and 1 pair of shoes.","Isi lemari sekarang":"Fill your closet now",
+  "Outfit dari lemarimu":"Outfits from your closet","Pilih satu baju sebagai titik awal, Paletis mencarikan kombinasinya dari baju yang sudah kamu punya.":"Pick one piece as a starting point and Paletis finds combinations from clothes you already own.",
+  "Ketuk hati untuk menyimpan favorit. Favorit dipakai lebih dulu saat menyusun jadwal.":"Tap the heart to save a favorite. Favorites are used first when building the schedule.","Pilih item acuan":"Choose a starting piece",
+  "Semua sudah kamu punya":"You own all of these","Potensi lemarimu":"Your closet's potential","Saran hemat":"Savings tip","Buat Jadwal Mingguan":"Build Weekly Schedule",
+  "atasan netral (putih, krem, atau hitam)":"neutral top (white, cream, or black)","celana atau rok netral (hitam atau krem)":"neutral trousers or skirt (black or cream)","sepatu netral (putih atau hitam)":"neutral shoes (white or black)",
+  "Cek palet warna supaya penilaian makin tepat.":"Check your color palette so the ratings get more accurate.","Disimpan ke favorit.":"Saved to favorites.","Dihapus dari favorit.":"Removed from favorites.","Jadwal minggu ini dibuat dari favorit dan kombinasi terbaik.":"This week's schedule was built from your favorites and best combinations.",
+  "Jadwal outfit minggu ini":"This week's outfit schedule","Pilih acara tiap hari, Paletis menyesuaikan tingkat formalitas outfitnya.":"Pick an event for each day and Paletis adjusts the outfit's formality.","Shuffle Seminggu":"Shuffle the Week",
+  "Ketuk ikon gembok untuk mengunci outfit harian favoritmu. Yang terkunci tidak ikut diacak.":"Tap the lock to keep a daily outfit you like. Locked days aren't shuffled.","Ganti outfit":"Change outfit",
+  "Lemari belum cukup untuk dijadwalkan":"Your closet isn't ready for scheduling","Isi lemari dulu":"Fill your closet first","Jadwal sudah diacak. Yang terkunci tidak berubah.":"Schedule shuffled. Locked days stay the same.","Jadwal minggu ini tersimpan.":"This week's schedule saved.",
+  "Senin":"Monday","Selasa":"Tuesday","Rabu":"Wednesday","Kamis":"Thursday","Jumat":"Friday","Sabtu":"Saturday","Minggu":"Sunday","SEN":"MON","SEL":"TUE","RAB":"WED","KAM":"THU","JUM":"FRI","SAB":"SAT","MIN":"SUN",
+  "Contoh: wajah dan kertas putih dalam satu bingkai":"Example: face and white paper in one frame","Contoh foto baju yang terbaca baik: diletakkan rata di permukaan polos":"Example of a clothing photo that reads well: laid flat on a plain surface","Contoh outfit yang disusun dari lemari":"Example of an outfit built from a closet",
+  "Contoh hasil: delapan warna yang cocok":"Example result: eight colors that suit you","Lihat contoh foto baju":"See an example clothing photo"
+};
+const WORDS = { "atasan":"tops", "bawahan":"bottoms", "alas kaki":"shoes", "dan":"and" };
+const CATEN = w => w.replace(/alas kaki|atasan|bawahan|dan/g, m => WORDS[m]);
+const RULES = [
+  [/^Hasilmu: (.+)$/, m => `Your result: ${m[1]}`],
+  [/^(\d+) item tersimpan(?:, masih kurang (.+))?$/, m => `${m[1]} items saved${m[2] ? ", still missing " + CATEN(m[2]) : ""}`],
+  [/^(\d+) kombinasi favorit$/, m => `${m[1]} favorite outfits`],
+  [/^Lanjutkan: (.+)$/, m => `Continue: ${tr(m[1])}`],
+  [/^Palet (.+)\. Baju yang warnanya dekat palet ini ditandai di Lemari dan Outfit\.$/, m => `${m[1]} palette. Clothes close to this palette are tagged in Closet and Outfits.`],
+  [/^Langkah (\d) dari 5$/, m => `Step ${m[1]} of 5`],
+  [/^Tahap (\d) dari 3$/, m => `Stage ${m[1]} of 3`],
+  [/^Lihat hasil tersimpan: (.+)$/, m => `View saved result: ${m[1]}`],
+  [/^Warna kulit terbaca setelah koreksi: (.+)$/, m => `Skin tone read after correction: ${m[1]}`],
+  [/^(\d+) dari 3 gaya dipilih$/, m => `${m[1]} of 3 styles selected`],
+  [/^Simpan gaya \((\d+) dipilih\)$/, m => `Save styles (${m[1]} selected)`],
+  [/^Halaman (\d) dari 3$/, m => `Page ${m[1]} of 3`],
+  [/^Tingkat formalitas: (.+) \(level (\d) dari 5\)$/, m => `Formality: ${tr(m[1])} (level ${m[2]} of 5)`],
+  [/^Formalitas (\d) dari 5: (.+)$/, m => `Formality ${m[1]} of 5: ${tr(m[2])}`],
+  [/^Lemarimu \((\d+)\)$/, m => `Your closet (${m[1]})`],
+  [/^(Atasan|Bawahan|Alas kaki) (\d+)$/, m => `${tr(m[1])} ${m[2]}`],
+  [/^Masih kurang: ([^.]+)\.\s*(.*)$/, m => `Still missing: ${CATEN(m[1])}.${m[2] ? " " + tr(m[2]) : ""}`],
+  [/^(\d+) kombinasi ditemukan$/, m => `${m[1]} outfits found`],
+  [/^Item dipindai: (.+?) · (.+)\. Urutan dari yang paling serasi\.$/, m => `Starting piece: ${tr(m[1])} · ${m[2]}. Sorted from best match.`],
+  [/^(\d+) dari (\d+) kombinasi terasa serasi\.\s*(.*)$/, m => `${m[1]} of ${m[2]} combinations look good together.${m[3] ? " " + tr(m[3]) : ""}`],
+  [/^(\d+) dari 3 cocok palet$/, m => `${m[1]} of 3 match your palette`],
+  [/^(Hapus dari|Simpan ke) favorit: (.+) dan (.+)$/, m => `${m[1] === "Simpan ke" ? "Save to" : "Remove from"} favorites: ${m[2]} and ${m[3]}`],
+  [/^Tambah 1 (.+): lemarimu membuka (\d+) kombinasi baru tanpa belanja banyak\.$/, m => `Add 1 ${tr(m[1])}: your closet unlocks ${m[2]} new outfits without much shopping.`],
+  [/^(.+) masuk lemari\.$/, m => `${m[1]} added to your closet.`],
+  [/^(Atasan|Bawahan|Alas kaki) warna (.+)$/, m => `${tr(m[1])} in ${tr(m[2])}`],
+  [/^Acara hari (.+)$/, m => `Event on ${tr(m[1])}`],
+  [/^Acak ulang outfit hari (.+)$/, m => `Reshuffle outfit for ${tr(m[1])}`],
+  [/^(Buka kunci|Kunci) outfit hari (.+)$/, m => `${m[1] === "Kunci" ? "Lock" : "Unlock"} outfit for ${tr(m[2])}`],
+  [/^Hapus (.+)$/, m => `Delete ${m[1]}`]
+];
+function tr(s) {
+  if (LANG === "id" || !s) return s;
+  if (EN[s] !== undefined) return EN[s];
+  if (s.indexOf(" · ") > -1) return s.split(" · ").map(tr).join(" · ");
+  if (s.indexOf(", ") > -1 && /^[A-Za-z\- ]+(, [A-Za-z\- ]+)+$/.test(s) && s.split(", ").every(p => EN[p] !== undefined)) return s.split(", ").map(tr).join(", ");
+  for (const [re, fn] of RULES) { const m = s.match(re); if (m) return fn(m); }
+  return s;
+}
+const ORIG = new WeakMap();
+function applyLang(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (!n.nodeValue.trim() || (n.parentNode && n.parentNode.closest && n.parentNode.closest("script,style,noscript"))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  let n;
+  while ((n = w.nextNode())) {
+    let o = ORIG.get(n);
+    if (o === undefined) { if (LANG === "id") continue; o = n.nodeValue; ORIG.set(n, o); }
+    const t = o.trim(), nt = LANG === "id" ? t : tr(t);
+    n.nodeValue = o.replace(t, nt);
+  }
+  root.querySelectorAll("[aria-label],[placeholder],[alt]").forEach(el => {
+    el.__o = el.__o || {};
+    ["aria-label", "placeholder", "alt"].forEach(a => {
+      if (!el.hasAttribute(a)) return;
+      if (el.__o[a] === undefined) { if (LANG === "id") return; el.__o[a] = el.getAttribute(a); }
+      el.setAttribute(a, LANG === "id" ? el.__o[a] : tr(el.__o[a]));
+    });
+  });
+}
+let curRoute = "home";
+function setLang(l) {
+  LANG = l === "en" ? "en" : "id";
+  try { localStorage.setItem("paletis.lang", LANG); } catch (e) {}
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === LANG)));
+  applyLang(document.body);
+  document.title = tr(TITLES[curRoute] || "Beranda") + " | Paletis";
+}
+new MutationObserver(() => { if (LANG === "en") applyLang(main); }).observe(document.getElementById("main"), { childList: true, subtree: true });
+document.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) setLang(b.dataset.lang); });
+
+/* ---------- WELCOME ---------- */
+// The opening screen shows once per browser session (every new tab or visit), not only on the very first use.
+let SEEN = false;
+try { SEEN = sessionStorage.getItem("paletis.seen") === "1"; } catch (e) {}
+const markSeen = () => { SEEN = true; try { sessionStorage.setItem("paletis.seen", "1"); } catch (e) {} };
+const exFig = (file, cap) => `<figure class="example"><img src="img/${file}" alt="" width="640" height="480" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${cap}</figcaption></figure>`;
+const HANGER = `<svg class="art" viewBox="0 0 200 200" role="img" aria-label="Gantungan baju di dalam lingkaran"><circle cx="100" cy="100" r="92" fill="#f5f3f8"/><g transform="translate(0 8)"><path d="M100 78V64a13 13 0 1 1 13 13" fill="none" stroke="#3f1f5c" stroke-width="6" stroke-linecap="round"/><path d="M100 84 44 128q-6 6 2 6h108q8 0 2-6z" fill="#ffffff" stroke="#3f1f5c" stroke-width="6" stroke-linejoin="round"/><circle cx="142" cy="50" r="7" fill="#c9402c"/></g></svg>`;
+VIEWS.welcome = root => {
+  let i = 0;
+  const finish = dest => { markSeen(); go(dest); };
+  const slides = [
+    () => `<div class="wbody">${HANGER}<div style="text-align:center"><p class="brand" style="font-size:1.1rem">Paletis</p><h1 style="margin-top:8px">Pakai yang sudah ada, tampil percaya diri.</h1><p class="muted" style="margin-top:12px">Temukan warna yang cocok dengan kulitmu, lalu susun outfit dari baju di lemarimu sendiri.</p></div></div>
+      <div class="wfoot"><button class="btn block" data-w="next">Lanjut</button></div>`,
+    () => `<div class="wbody"><h1>Paletis bisa apa?</h1>
+      <ol class="feat">
+        <li><span class="b">1</span><div><b>Cek palet warna</b><p class="small muted">Pegang kertas putih di samping wajah, foto, dan kamu dapat 8 warna yang cocok dengan kulitmu.</p></div></li>
+        <li><span class="b">2</span><div><b>Isi lemari digital</b><p class="small muted">Foto atau unggah baju yang kamu punya. Warnanya terbaca otomatis.</p></div></li>
+        <li><span class="b">3</span><div><b>Susun outfit dan jadwal</b><p class="small muted">Dapat kombinasi atasan, bawahan, dan sepatu dari lemarimu, lalu jadwal pakaian seminggu.</p></div></li>
+      </ol>${exFig("contoh-outfit.jpg","Contoh outfit yang disusun dari lemari")}</div>
+      <div class="wfoot"><button class="btn block" data-w="next">Lanjut</button></div>`,
+    () => `<div class="wbody"><h1>Sebelum mulai</h1>
+      <ul class="numlist" style="margin-top:0"><li><span class="b">1</span><div><b>Selembar kertas putih</b><p class="small muted">HVS atau halaman buku yang bersih, untuk membaca warna cahaya kamarmu.</p></div></li>
+      <li><span class="b">2</span><div><b>Beberapa baju</b><p class="small muted">Minimal 1 atasan, 1 bawahan, dan 1 sepatu supaya outfit bisa disusun.</p></div></li></ul>
+      ${exFig("contoh-palet.jpg","Contoh: wajah dan kertas putih dalam satu bingkai")}<p class="panel soft small">Tanpa akun. Palet, foto baju, dan jadwal tersimpan di browser ini saja dan tidak dikirim ke server.</p></div>
+      <div class="wfoot"><button class="btn teal block" data-w="warna">Cek palet warnaku</button><button class="btn ghost block" data-w="home">Lewati, lihat beranda dulu</button><a class="linkbtn plum" style="text-align:center" href="#/faq" data-w="faq">Kenapa ada Paletis? Baca FAQ</a></div>`
+  ];
+  const draw = () => {
+    root.innerHTML = `<div class="wtop">${i ? `<button class="linkbtn plum" data-w="back" style="padding:0">Kembali</button>` : `<span></span>`}<div class="dots" role="img" aria-label="Halaman ${i + 1} dari 3">${[0, 1, 2].map(k => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>${i < 2 ? `<button class="linkbtn plum" data-w="home" style="padding:0">Lewati</button>` : `<span></span>`}</div>${slides[i]()}`;
+    const h = root.querySelector("h1"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  };
+  draw();
+  root.onclick = e => {
+    const b = e.target.closest("[data-w]"); if (!b) return;
+    const w = b.dataset.w;
+    if (w === "next") { i++; draw(); } else if (w === "back") { i--; draw(); } else finish(w);
+  };
+};
+
+/* ---------- FAQ ---------- */
+const FAQ = [
+  { g: "Tujuan", items: [
+    { q: "Paletis ini untuk apa?", a: ["Paletis membantumu memakai baju yang sudah ada dengan lebih percaya diri. Pertama mencari palet warna yang cocok dengan kulitmu, lalu menyusun outfit dan jadwal harian dari lemarimu sendiri.", "Paletis tidak menjual baju dan tidak menyuruhmu belanja."] },
+    { q: "Kenapa lemari digital, bukan rekomendasi baju baru?", a: ["Dari wawancara awal tim dengan mahasiswa, ada yang merasa hanya memakai sebagian kecil isi lemarinya (satu narasumber memperkirakan sekitar 30%) dan masih bingung memadukannya.", "Itu perkiraan pribadi dari sedikit narasumber, bukan angka yang sudah terbukti luas. Karena itu Paletis mulai dari baju yang sudah kamu punya."] },
+    { q: "Paletis dibuat untuk siapa?", a: ["Terutama untuk mahasiswa yang ingin tampil rapi dan percaya diri di kampus, tetapi ragu soal warna dan gaya hariannya. Siapa pun boleh mencoba."] }
+  ] },
+  { g: "Cara kerja dan hasil", items: [
+    { q: "Kenapa harus memegang kertas putih?", a: ["Warna kulit di foto berubah tergantung lampu: kamar mandi, kamar, dan luar ruangan memberi hasil berbeda. Filter media sosial pun begitu.", "Kertas putih jadi pembanding. Kalau di foto kertasnya terlihat kekuningan, Paletis tahu cahayanya kuning, lalu mengoreksi warna kulitmu dengan selisih yang sama."] },
+    { q: "Seberapa akurat hasil palet warnanya?", a: ["Ini perkiraan dari satu foto. Aturan pengelompokannya masih awal dan belum diuji pada banyak orang, jadi jangan dianggap diagnosis.", "Kalau hasilnya terasa kurang pas, ulangi di tempat terang dengan kertas yang tidak kusut, atau pilih musim warna secara manual."] },
+    { q: "Kenapa hasilnya hanya 4 palet?", a: ["Supaya mudah dipahami: Warm Autumn, Warm Spring, Cool Summer, dan Deep Winter. Orang dengan undertone netral akan dibulatkan ke palet yang paling dekat, jadi hasilnya bisa kurang tepat untukmu."] },
+    { q: "Bagaimana outfit disusun?", a: ["Setiap kombinasi atasan, bawahan, dan sepatu diberi skor dari empat hal: tingkat formalitas yang sepadan, warna yang tidak bertabrakan, kedekatan warna dengan paletmu, dan gaya yang kamu pilih.", "Ini aturan sederhana yang bisa kamu periksa sendiri, bukan penilaian selera dari AI."] },
+    { q: "Apa gunanya memilih gaya?", a: ["Gaya hanya mengubah urutan saran outfit. Isi lemarimu tidak berubah, dan pilihannya bisa diganti kapan saja."] }
+  ] },
+  { g: "Data dan batasan", items: [
+    { q: "Apakah fotoku dikirim ke server?", a: ["Tidak. Foto dianalisis di browser perangkatmu. Palet, daftar baju, favorit, dan jadwal disimpan di browser ini saja. Tidak ada akun."] },
+    { q: "Kenapa datanya tidak muncul di perangkat lain?", a: ["Karena data disimpan di browser, bukan di server. Membuka Paletis di HP dan laptop berarti dua lemari terpisah, dan menghapus data browser akan menghapus lemarimu juga."] },
+    { q: "Apa itu item berlabel Contoh?", a: ["Item contoh hanya untuk mencoba fitur dan bukan milikmu. Semuanya bisa dihapus sekaligus dari halaman Lemari."] },
+    { q: "Apa yang belum ada di Paletis?", a: ["Belum ada akun, sinkron antar perangkat, mengedit item yang sudah disimpan, dan pembacaan wajah serta kertas otomatis. Saat ini kamu mengikuti panduan kotak di kamera."] },
+    { q: "Ini produk jadi atau prototipe?", a: ["Prototipe dari proyek capstone Sistem Informasi oleh tim Kelompok Belajar Yuk. Pada uji prototipe versi awal, 3 dari 3 reviewer menyelesaikan alur kalibrasi tanpa bantuan dengan rata-rata 46 detik.", "Jumlah penguji masih sangat sedikit, jadi anggap itu gambaran awal, bukan bukti kuat."] }
+  ] }
+];
+const FAQ_EN = [
+  [ [ ["What is Paletis for?", ["Paletis helps you wear what you already own with more confidence. It first finds the color palette that suits your skin, then builds daily outfits and a schedule from your own closet.", "Paletis doesn't sell clothes and doesn't tell you to go shopping."]],
+      ["Why a digital closet instead of recommending new clothes?", ["In the team's early interviews with students, some felt they only wore a small part of their closet (one interviewee estimated about 30%) and still struggled to combine pieces.", "That is a personal estimate from a few interviewees, not a figure proven at scale. That's why Paletis starts from clothes you already own."]],
+      ["Who is Paletis for?", ["Mainly students who want to look neat and confident on campus but are unsure about color and daily style. Anyone is welcome to try it."]] ] ],
+  [ [ ["Why do I need to hold white paper?", ["Skin color in photos changes with the light: a bathroom, a bedroom, and outdoors all give different results. Social media filters do the same.", "The white paper is a reference. If the paper looks yellowish in the photo, Paletis knows the light is yellow and corrects your skin color by the same amount."]],
+      ["How accurate is the color palette result?", ["It's an estimate from one photo. The grouping rules are still early and haven't been tested on many people, so don't treat it as a diagnosis.", "If the result feels off, retake it in a bright place with uncrumpled paper, or pick your color season manually."]],
+      ["Why only 4 palettes?", ["To keep it easy to understand: Warm Autumn, Warm Spring, Cool Summer, and Deep Winter. People with a neutral undertone are rounded to the closest palette, so the result may be less precise for you."]],
+      ["How are outfits built?", ["Each combination of top, bottom, and shoes gets a score from four things: matching formality, colors that don't clash, how close the colors are to your palette, and the styles you picked.", "These are simple rules you can check yourself, not an AI judging your taste."]],
+      ["What is choosing a style for?", ["Style only changes the order of outfit suggestions. Your closet stays the same, and you can change your picks anytime."]] ] ],
+  [ [ ["Are my photos sent to a server?", ["No. Photos are analyzed in your device's browser. Your palette, clothes list, favorites, and schedule are stored in this browser only. There is no account."]],
+      ["Why doesn't my data show up on another device?", ["Because data is stored in the browser, not on a server. Opening Paletis on a phone and a laptop means two separate closets, and clearing browser data will clear your closet too."]],
+      ["What are the items labelled Sample?", ["Sample items are only for trying out features and don't belong to you. You can delete them all at once from the Closet page."]],
+      ["What's missing from Paletis?", ["There is no account, no syncing between devices, no editing of saved items, and no automatic face and paper detection yet. For now you follow the box guide on the camera."]],
+      ["Is this a finished product or a prototype?", ["A prototype from an Information Systems capstone project by the Kelompok Belajar Yuk team. In an earlier prototype test, 3 out of 3 reviewers finished the calibration flow without help, averaging 46 seconds.", "The number of testers is very small, so treat that as an early signal, not strong proof."]] ] ]
+];
+FAQ.forEach((g, gi) => g.items.forEach((it, ii) => {
+  const e = FAQ_EN[gi][0][ii]; EN[it.q] = e[0]; it.a.forEach((p, pi) => { EN[p] = e[1][pi]; });
+}));
+Object.assign(EN, {
+  "Pertanyaan umum":"FAQ","Tujuan":"Purpose","Cara kerja dan hasil":"How it works and results","Data dan batasan":"Data and limits","Bantuan":"Help",
+  "Kenapa ada Paletis?":"Why does Paletis exist?","Jawaban singkat soal tujuan, cara kerja, dan batas-batasnya.":"Short answers about the purpose, how it works, and its limits.",
+  "Masalah yang ingin dijawab":"The problems it tries to answer",
+  "Hasil tes personal color berubah-ubah tergantung lampu.":"Personal color test results change with the lighting.",
+  "Filter media sosial dan tes satu foto memberi hasil berbeda di kamar mandi dan di luar ruangan.":"Social media filters and one-photo tests give different results in a bathroom and outdoors.",
+  "Hasil tes sering berhenti di label Warm atau Cool.":"Test results often stop at a Warm or Cool label.",
+  "Tidak ada palet konkret atau arahan memilih baju.":"There's no concrete palette or guidance on choosing clothes.",
+  "Baju yang sudah ada tidak terpakai maksimal.":"The clothes you already own aren't used to the fullest.",
+  "Bingung memadukan, jadi memakai yang itu-itu saja atau membeli baru.":"Unsure how to combine them, so you wear the same few things or buy new ones.",
+  "Jawaban Paletis: kertas putih sebagai acuan cahaya, palet 8 warna yang spesifik, lalu outfit dan jadwal dari lemarimu sendiri.":"Paletis's answer: white paper as the light reference, a specific 8-color palette, then outfits and a schedule from your own closet.",
+  "Berdasarkan wawancara awal tim dengan mahasiswa. Jumlah narasumber masih kecil, jadi ini gambaran awal, bukan data luas.":"Based on the team's early interviews with students. The number of interviewees is small, so this is an early picture, not broad data.",
+  "Baca tujuan dan batasannya":"Read its purpose and limits","Kembali ke beranda":"Back to home"
+});
+
+VIEWS.faq = root => {
+  root.innerHTML = `<div class="view-head"><p class="eyebrow">Pertanyaan umum</p><h1 style="margin-top:4px">Kenapa ada Paletis?</h1><p>Jawaban singkat soal tujuan, cara kerja, dan batas-batasnya.</p></div>
+  <section class="aim" aria-labelledby="masalah"><h2 id="masalah">Masalah yang ingin dijawab</h2>
+    <ol>
+      <li><span class="b">1</span><div><b>Hasil tes personal color berubah-ubah tergantung lampu.</b><span class="d">Filter media sosial dan tes satu foto memberi hasil berbeda di kamar mandi dan di luar ruangan.</span></div></li>
+      <li><span class="b">2</span><div><b>Hasil tes sering berhenti di label Warm atau Cool.</b><span class="d">Tidak ada palet konkret atau arahan memilih baju.</span></div></li>
+      <li><span class="b">3</span><div><b>Baju yang sudah ada tidak terpakai maksimal.</b><span class="d">Bingung memadukan, jadi memakai yang itu-itu saja atau membeli baru.</span></div></li>
+    </ol>
+    <p class="ans"><b>Jawaban Paletis: kertas putih sebagai acuan cahaya, palet 8 warna yang spesifik, lalu outfit dan jadwal dari lemarimu sendiri.</b></p>
+    <p class="src">Berdasarkan wawancara awal tim dengan mahasiswa. Jumlah narasumber masih kecil, jadi ini gambaran awal, bukan data luas.</p>
+  </section>
+  ${FAQ.map(g => `<h2 class="fq-h">${g.g}</h2>${g.items.map(it => `<details class="fq"><summary>${it.q}</summary><div class="fb">${it.a.map(p => `<p>${p}</p>`).join("")}</div></details>`).join("")}`).join("")}
+  <div style="margin-top:28px"><a class="btn block" href="#/home">Kembali ke beranda</a></div>`;
+};
+
+/* ---------- HOME ---------- */
+VIEWS.home = root => {
+  const p = S.palette, st = S.styles.length, w = S.wardrobe.length;
+  const sch = S.schedule && S.schedule.some(d => resolve(d.combo));
+  const steps = [
+    { d: !!p, t: "Cek palet warna", s: p ? `Hasilmu: ${p.season}` : "Pegang kertas putih di samping wajah, sekitar 90 detik", h: "warna" },
+    { d: st > 0, t: "Pilih gayamu", s: st ? S.styles.map(id => STYLES.find(x => x.id === id).name).join(", ") : "Pilih 1 sampai 3 gaya, dipakai untuk mengurutkan saran outfit", h: "gaya" },
+    { d: wardrobeReady(), t: "Isi lemari digital", s: w ? `${w} item tersimpan${wardrobeReady() ? "" : ", masih kurang " + missingCats().join(" dan ").toLowerCase()}` : "Foto atau unggah atasan, bawahan, dan sepatu", h: "scan" },
+    { d: S.favs.length > 0, t: "Lihat outfit dari lemarimu", s: S.favs.length ? `${S.favs.length} kombinasi favorit` : "Kombinasi dari baju yang sudah kamu punya", h: "match" },
+    { d: !!sch, t: "Susun jadwal seminggu", s: sch ? "Jadwal minggu ini sudah ada" : "Outfit tiap hari disesuaikan dengan acara", h: "jadwal" }
+  ];
+  const next = steps.find(x => !x.d);
+  root.innerHTML = `
+  <section class="hero">
+    <div>
+      <h1>Pakai yang sudah ada, tampil percaya diri.</h1>
+      <p class="lead">Paletis mencari warna yang cocok dengan kulitmu, lalu menyusun outfit dari baju di lemarimu sendiri.</p>
+      <div class="ctas"><a class="btn ${next && next.h === "warna" ? "teal" : ""}" href="#/${next ? next.h : "jadwal"}">${next ? "Lanjutkan: " + next.t : "Buka jadwal minggu ini"}</a></div>
+    </div>
+    ${HANGER.replace('class="art"', 'class="hero-art"')}
+  </section>
+
+  <section aria-labelledby="langkah">
+    <h2 id="langkah" style="margin-top:26px">5 langkah, urut dari atas</h2>
+    <ol class="steps">
+      ${steps.map((x, i) => `<li><a href="#/${x.h}"><span class="n ${x.d ? "done" : ""}">${x.d ? ico("check") : i + 1}</span><span><b>${x.t}</b><span class="d">${esc(x.s)}</span></span><span class="go">${x.d ? "Buka" : "Mulai"}</span></a></li>`).join("")}
+    </ol>
+    ${p ? `<div class="strip" role="img" aria-label="Palet ${esc(p.season)}">${p.colors.map(c => `<i style="background:${c[1]}"></i>`).join("")}</div><p class="small muted" style="margin-top:8px">Palet ${esc(p.season)}. Baju yang warnanya dekat palet ini ditandai di Lemari dan Outfit.</p>` : ""}
+  </section>
+
+  <a class="faqrow" href="#/faq"><span><b>Kenapa ada Paletis?</b><span>Baca tujuan dan batasannya</span></span><span class="go" style="color:var(--plum);font-weight:600">FAQ</span></a>
+
+  <div class="wipe">
+    <p class="small muted">Semua data disimpan di browser ini saja. <a href="#/welcome" data-act="intro">Lihat pengantar</a></p>
+    <button class="linkbtn plum" data-act="wipe">Hapus semua data</button>
+  </div>`;
+  root.onclick = e => {
+    if (e.target.closest("[data-act=wipe]") && confirm(tr("Hapus palet, gaya, lemari, dan jadwal dari browser ini?"))) {
+      S = { styles: [], palette: null, wardrobe: [], favs: [], anchor: null, schedule: null, welcomed: true }; save(); toast("Semua data sudah dihapus."); VIEWS.home(root);
+    }
+  };
+};
+
+/* ---------- WARNA (white-card color scanner) ---------- */
+let sc = { step: "intro", err: null, result: null, stream: null, help: false };
+function stopCam() { if (sc.stream) { sc.stream.getTracks().forEach(t => t.stop()); sc.stream = null; } }
+const segs = n => `<div class="seg" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div>`;
+const swatchesHTML = cols => `<div class="swatches">${cols.map(c => `<div class="sw"><div class="c" style="background:${c[1]}"></div><b>${esc(c[0])}</b><span>${c[1].toUpperCase()}</span></div>`).join("")}</div>`;
+
+VIEWS.warna = root => {
+  if (sc.step === "calib" || sc.step === "capture") sc.step = "intro";
+  if (sc.step === "result" && !sc.result && S.palette) sc.result = { season: S.palette.season, manual: S.palette.manual, skin: S.palette.skin };
+  drawWarna(root);
+};
+function drawWarna(root) {
+  stopCam();
+  const st = sc.step;
+  let h = "";
+  if (st === "intro") {
+    h = `<div class="paperhero"><div class="sheet">Putih polos</div><p class="small muted">Kertas putih jadi acuan warna cahaya di kamarmu</p></div>
+    <div class="view-head" style="margin-top:22px"><p class="eyebrow">Langkah 1 dari 5 · Palet warna</p><h1 style="margin-top:4px">Temukan palet warna yang cocok untukmu</h1>
+    <p>Palet warna membantumu memilih baju yang selaras dengan warna kulitmu. Selesai sekitar 90 detik, tanpa akun.</p><p class="purpose">Hasilnya dipakai untuk menandai baju yang cocok di Lemari dan Outfit.</p></div>
+    <div class="panel soft"><b style="font-size:.9rem">Yang kamu dapat</b><p class="small muted" style="margin-top:4px">Delapan warna yang cocok dengan kulitmu, dan penanda baju di lemarimu yang warnanya dekat palet itu.</p></div>
+    <p class="small muted" style="margin:12px 0 18px">Siapkan kertas putih untuk koreksi cahaya. Foto diproses di perangkatmu dan tidak diunggah.</p>
+    <div class="stack">
+      <button class="btn teal block" data-go="prep">Mulai Analisis</button>
+      <button class="btn teal ghost block" data-go="manual">Pilih musim warna manual</button>
+      ${S.palette ? `<button class="linkbtn" data-go="result">Lihat hasil tersimpan: ${esc(S.palette.season)}</button>` : ""}
+    </div>`;
+  } else if (st === "prep") {
+    h = `<div class="stephead"><button class="linkbtn" data-go="intro" style="padding:0">Kembali</button><span>Tahap 1 dari 3 · Persiapan</span></div>${segs(1)}
+    <h1>Siapkan dulu dua hal</h1>
+    <ol class="numlist">
+      <li><span class="b">1</span><div><b>Selembar kertas putih</b><p class="small muted">HVS atau halaman buku catatan yang bersih, tanpa tulisan atau gambar.</p></div></li>
+      <li><span class="b">2</span><div><b>Cahaya yang menghadap wajah</b><p class="small muted">Hadap jendela atau lampu kamar. Hindari cahaya dari belakang.</p></div></li>
+    </ol>
+    ${exFig("contoh-palet.jpg","Contoh: wajah dan kertas putih dalam satu bingkai")}
+    <div class="panel" style="margin-top:20px"><b>Tangan jadi repot?</b><p class="small muted" style="margin-top:4px">Sandarkan ponsel ke tembok atau tumpukan buku, lalu pegang kertas di samping wajah.</p></div>
+    <p class="small" style="margin:14px 0 20px">Belum punya kertas putih? Ambil dulu satu. Halaman buku catatan putih juga bisa.</p>
+    <button class="btn teal block" data-go="capture">Saya sudah siap</button>`;
+  } else if (st === "capture") {
+    h = `<div class="stephead"><button class="linkbtn" data-go="prep" style="padding:0">Kembali</button><span>Tahap 2 dari 3 · Foto</span></div>${segs(2)}
+    <div class="cam" id="cam"><video id="vid" autoplay playsinline muted width="720" height="960"></video><div class="g g-face"><span>Wajah</span></div><div class="g g-paper"><span>Kertas putih</span></div><div class="cam-msg" id="camMsg">Membuka kamera...</div></div>
+    <p style="margin-top:12px">Pegang kertas di samping wajah. Pastikan seluruh sisi kertas masuk kotak.</p>
+    ${sc.err ? `<div class="panel warn" style="margin-top:12px" role="alert"><b>${esc(sc.err.t)}</b><p class="small" style="margin-top:4px">${esc(sc.err.d)}</p></div>` : ""}
+    <div class="shotbar"><button class="shutter" id="shot" data-act="shot" aria-label="Ambil foto" disabled></button>
+      <button class="linkbtn" data-act="helpToggle" aria-expanded="${sc.help}">Kertas tidak terlihat jelas?</button>
+      <div class="panel soft small" ${sc.help ? "" : "hidden"} id="helpbox">Dekatkan kertas ke wajah, pastikan semua sisinya masuk kotak, dan hindari bayangan di atas kertas. Gunakan kertas yang tidak kusut.</div>
+      <label class="btn teal ghost sm">Unggah foto<input class="sr" type="file" accept="image/*" id="up"></label>
+    </div>`;
+  } else if (st === "calib") {
+    h = `<div class="stephead"><span>Palet warna</span><span>Tahap 3 dari 3 · Kalibrasi</span></div>${segs(3)}
+    <h1>Menyesuaikan warna dengan kertas putih</h1>
+    <div class="bar" aria-hidden="true"><i id="pbar"></i></div>
+    <ul class="checklist" id="cl"><li class="run"><span class="dot"></span>Membaca warna kertas putih</li><li><span class="dot"></span>Mengoreksi cahaya kamar</li><li><span class="dot"></span>Mencocokkan palet dengan warna kulit</li></ul>
+    <p class="small muted" style="margin-top:20px">Lanjut otomatis ke hasil. Tidak perlu menekan apa pun.</p>`;
+  } else if (st === "manual") {
+    h = `<div class="stephead"><button class="linkbtn" data-go="intro" style="padding:0">Kembali</button><span>Pilih manual</span></div>
+    <h1 style="margin-top:12px">Pilih musim warna</h1><p class="muted" style="margin-top:8px">Kalau sudah tahu musim warnamu atau kamera tidak tersedia, pilih langsung.</p>
+    <div class="seasonpick">${Object.keys(PALETTES).map(k => `<button data-pick="${k}"><span class="mini">${PALETTES[k].colors.slice(0, 4).map(c => `<i style="background:${c[1]}"></i>`).join("")}</span><span><b>${k}</b><br><span class="small muted">${PALETTES[k].desc}</span></span></button>`).join("")}</div>`;
+  } else if (st === "result") {
+    const r = sc.result, P = PALETTES[r.season];
+    h = `<div class="stephead"><span>Palet warna</span><span>Tahap 3 dari 3 · Hasil</span></div>${segs(3)}
+    <h1>Palet warnamu</h1><p class="season">${r.season}</p><p class="muted">${P.desc}</p>
+    ${swatchesHTML(P.colors)}
+    ${r.skin ? `<div class="skin"><i style="background:${r.skin}"></i><span>Warna kulit terbaca setelah koreksi: ${r.skin.toUpperCase()}</span></div>` : ""}
+    <p class="panel soft small" style="margin-top:16px">${r.manual ? "Dipilih manual, bukan hasil analisis foto." : "Ini perkiraan dari satu foto. Cahaya dan kualitas kamera memengaruhi hasil, jadi ulangi di tempat terang kalau terasa kurang pas."}</p>
+    <div class="stack" style="margin-top:20px"><button class="btn dark block" data-act="done">Selesai</button><button class="btn teal ghost block" data-go="intro">Ulangi kalibrasi</button></div>`;
+  }
+  root.innerHTML = h;
+  root.onclick = e => {
+    const g = e.target.closest("[data-go]");
+    if (g) { sc.err = null; sc.step = g.dataset.go; if (sc.step === "result" && !sc.result && S.palette) sc.result = { season: S.palette.season, manual: S.palette.manual, skin: S.palette.skin }; drawWarna(root); const hh = root.querySelector("h1"); if (hh) { hh.tabIndex = -1; hh.focus({ preventScroll: true }); } return; }
+    const pk = e.target.closest("[data-pick]");
+    if (pk) { sc.result = { season: pk.dataset.pick, manual: true, skin: null }; persistPalette(); sc.step = "result"; drawWarna(root); return; }
+    const a = e.target.closest("[data-act]"); if (!a) return;
+    if (a.dataset.act === "helpToggle") { sc.help = !sc.help; $("#helpbox").hidden = !sc.help; a.setAttribute("aria-expanded", sc.help); }
+    if (a.dataset.act === "shot") captureFrame(root);
+    if (a.dataset.act === "done") { toast("Palet tersimpan. Baju yang cocok akan ditandai."); go("home"); }
+  };
+  if (st === "capture") {
+    $("#up").onchange = e => { const f = e.target.files[0]; if (f) fromFile(f, root); };
+    startCam(root);
+  }
+  if (st === "calib") runCalib(root);
+}
+async function startCam(root) {
+  const msg = $("#camMsg"), shot = $("#shot");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = "Browser ini tidak mendukung kamera. Gunakan tombol Unggah foto."; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 1280 } }, audio: false });
+    if (sc.step !== "capture" || !document.body.contains(msg)) { stream.getTracks().forEach(t => t.stop()); return; }
+    sc.stream = stream; const v = $("#vid"); v.srcObject = stream;
+    v.onloadedmetadata = () => { msg.hidden = true; shot.disabled = false; };
+  } catch (e) {
+    msg.textContent = "Kamera tidak bisa dibuka (izin ditolak atau tidak ada kamera). Kamu tetap bisa mengunggah foto.";
+  }
+}
+function toCanvas(src, w, h, mirror) {
+  const c = document.createElement("canvas"); c.width = 720; c.height = 960;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  const sr = w / h, dr = 720 / 960; let sw = w, sh = h, sx = 0, sy = 0;
+  if (sr > dr) { sw = h * dr; sx = (w - sw) / 2; } else { sh = w / dr; sy = (h - sh) / 2; }
+  if (mirror) { x.translate(720, 0); x.scale(-1, 1); }
+  x.drawImage(src, sx, sy, sw, sh, 0, 0, 720, 960);
+  return c;
+}
+function captureFrame(root) {
+  const v = $("#vid"); if (!v.videoWidth) return;
+  analyze(toCanvas(v, v.videoWidth, v.videoHeight, true), root);
+}
+function fromFile(f, root) {
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => { analyze(toCanvas(img, img.naturalWidth, img.naturalHeight, false), root); URL.revokeObjectURL(url); };
+  img.onerror = () => { sc.err = { t: "Foto tidak bisa dibaca", d: "Gunakan file JPG atau PNG, lalu coba lagi." }; drawWarna(root); };
+  img.src = url;
+}
+function stats(ctx, x0, y0, x1, y1) {
+  const W = 720, H = 960, x = Math.round(x0 * W), y = Math.round(y0 * H), w = Math.max(2, Math.round((x1 - x0) * W)), h = Math.max(2, Math.round((y1 - y0) * H));
+  const d = ctx.getImageData(x, y, w, h).data; let r = 0, g = 0, b = 0, n = 0, l = 0, l2 = 0;
+  for (let i = 0; i < d.length; i += 16) { r += d[i]; g += d[i + 1]; b += d[i + 2]; const L = .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]; l += L; l2 += L * L; n++; }
+  const m = l / n; return { r: r / n, g: g / n, b: b / n, lum: m, sd: Math.sqrt(Math.max(0, l2 / n - m * m)) };
+}
+function analyze(canvas, root) {
+  const ctx = canvas.getContext("2d");
+  // Layout A: face left, paper right. Layout B is the mirror, so uploaded photos work in either orientation.
+  const lay = mir => { const fx = (a, b) => mir ? [1 - b, 1 - a] : [a, b]; const p = fx(.67, .89), f = fx(.23, .41); return { paper: [p[0], .35, p[1], .59], face: [f[0], .38, f[1], .52] }; };
+  const okPaper = s => s.lum > 95 && s.sd < 30 && (Math.max(s.r, s.g, s.b) - Math.min(s.r, s.g, s.b)) < 75;
+  let L = lay(false), ps = stats(ctx, ...L.paper);
+  if (!okPaper(ps)) { const L2 = lay(true), ps2 = stats(ctx, ...L2.paper); if (okPaper(ps2)) { L = L2; ps = ps2; } }
+  if (!okPaper(ps)) { sc.err = { t: "Kertas belum terlihat", d: "Dekatkan kertas ke wajah, pastikan semua sisinya masuk kotak, dan hindari bayangan di atas kertas." }; drawWarna(root); return; }
+  const fs = stats(ctx, ...L.face);
+  if (fs.lum < 40) { sc.err = { t: "Wajah terlalu gelap", d: "Hadapkan wajah ke jendela atau lampu supaya warna kulit terbaca." }; drawWarna(root); return; }
+  const gain = [ps.r, ps.g, ps.b].map(v => Math.max(.6, Math.min(2.2, 238 / v)));
+  const cr = Math.min(255, fs.r * gain[0]), cg = Math.min(255, fs.g * gain[1]), cb = Math.min(255, fs.b * gain[2]);
+  const [Ls, a, b] = rgb2lab(cr, cg, cb);
+  const warm = a <= 1 || b >= 1.4 * a, light = Ls >= 58;
+  const season = warm ? (light ? "Warm Spring" : "Warm Autumn") : (light ? "Cool Summer" : "Deep Winter");
+  sc.result = { season, manual: false, skin: rgb2hex(cr, cg, cb) };
+  sc.err = null; sc.step = "calib"; drawWarna(root);
+}
+function persistPalette() {
+  const r = sc.result;
+  S.palette = { season: r.season, colors: PALETTES[r.season].colors, manual: !!r.manual, skin: r.skin || null, at: Date.now() };
+  save();
+}
+function runCalib(root) {
+  const items = [...$("#cl").children], bar = $("#pbar"); let i = 0;
+  const tick = () => {
+    if (!document.body.contains(bar)) return;
+    items[i].className = "ok"; items[i].querySelector(".dot").innerHTML = ico("check");
+    bar.style.width = ((i + 1) / 3 * 100) + "%"; i++;
+    if (i < 3) { items[i].className = "run"; setTimeout(tick, 750); }
+    else setTimeout(() => { if (sc.step !== "calib") return; persistPalette(); sc.step = "result"; drawWarna(root); const hh = root.querySelector("h1"); if (hh) { hh.tabIndex = -1; hh.focus({ preventScroll: true }); } }, 500);
+  };
+  setTimeout(tick, 750);
+}
+
+/* ---------- GAYA ---------- */
+VIEWS.gaya = root => {
+  let sel = [...S.styles];
+  const draw = () => {
+    root.innerHTML = `<div class="view-head"><p class="eyebrow">Langkah 2 dari 5 · Gaya</p><h1 style="margin-top:4px">Gaya apa yang menarik perhatianmu?</h1><p>Pilih 1 sampai 3 gaya. Bisa diubah kapan saja.</p><p class="purpose">Gaya dipakai untuk mengurutkan saran outfit. Isi lemarimu tidak berubah.</p></div>
+    <div class="stylegrid">${STYLES.map(s => `<button class="stylecard" data-s="${s.id}" aria-pressed="${sel.includes(s.id)}"><span class="ck">${ico("check")}</span><b>${s.name}</b><span>${s.desc}</span></button>`).join("")}</div>
+    <p class="small muted" style="margin-top:12px" aria-live="polite">${sel.length} dari 3 gaya dipilih</p>
+    <div class="savebar"><button class="btn block" data-act="save" ${sel.length ? "" : "disabled"}>${sel.length ? `Simpan gaya (${sel.length} dipilih)` : "Pilih minimal 1 gaya"}</button></div>`;
+  };
+  draw();
+  root.onclick = e => {
+    const b = e.target.closest("[data-s]");
+    if (b) {
+      const id = b.dataset.s;
+      if (sel.includes(id)) sel = sel.filter(x => x !== id);
+      else if (sel.length >= 3) { toast("Maksimal 3 gaya. Lepas satu dulu untuk mengganti."); return; }
+      else sel.push(id);
+      draw(); root.querySelector(`[data-s="${id}"]`).focus(); return;
+    }
+    if (e.target.closest("[data-act=save]")) { S.styles = sel; save(); toast("Gaya tersimpan."); go("scan"); }
+  };
+};
+
+/* ---------- SCAN (wardrobe scanner) ---------- */
+let draft = { img: null, hex: "#e6e3ec", name: "", cat: "Atasan", f: 3, detected: false };
+let filter = "Semua";
+function dominant(canvas) {
+  const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+  const d = ctx.getImageData(0, 0, W, H).data, px = (x, y) => { const i = (y * W + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+  let bg = [0, 0, 0], n = 0;
+  for (let x = 0; x < W; x += 6) for (const y of [2, H - 3]) { const p = px(x, y); bg[0] += p[0]; bg[1] += p[1]; bg[2] += p[2]; n++; }
+  bg = bg.map(v => v / n);
+  let r = 0, g = 0, b = 0, c = 0, r2 = 0, g2 = 0, b2 = 0, c2 = 0;
+  for (let y = Math.floor(H * .25); y < H * .75; y += 3) for (let x = Math.floor(W * .25); x < W * .75; x += 3) {
+    const p = px(x, y); r2 += p[0]; g2 += p[1]; b2 += p[2]; c2++;
+    if (Math.hypot(p[0] - bg[0], p[1] - bg[1], p[2] - bg[2]) > 38) { r += p[0]; g += p[1]; b += p[2]; c++; }
+  }
+  return c > 60 ? rgb2hex(r / c, g / c, b / c) : rgb2hex(r2 / c2, g2 / c2, b2 / c2);
+}
+VIEWS.scan = root => {
+  const draw = (keepFocus) => {
+    const list = S.wardrobe.filter(i => filter === "Semua" || i.cat === filter);
+    const hasSample = S.wardrobe.some(i => i.sample);
+    root.innerHTML = `<div class="view-head"><p class="eyebrow">Langkah 3 dari 5 · Lemari</p><h1 style="margin-top:4px">Isi lemari digital</h1><p>Foto atau unggah satu baju. Warnanya terbaca otomatis, kamu tinggal cek dan simpan.</p><p class="purpose">Semua baju di sini jadi bahan untuk menyusun outfit. Butuh minimal 1 atasan, 1 bawahan, dan 1 sepatu.</p></div>
+    <div class="scanbox">
+      <div class="stack"><label class="drop" id="drop" for="file">${draft.img ? `<img src="${draft.img}" alt="Foto baju yang dipilih" width="320" height="320">` : `${ico("camera")}<b>Ambil atau unggah foto</b><span class="small muted">Letakkan baju di permukaan polos dengan cahaya rata</span>`}
+        <input class="sr" id="file" type="file" accept="image/*" capture="environment"></label>${draft.img ? "" : `<details class="exd" ${S.wardrobe.length ? "" : "open"}><summary>Lihat contoh foto baju</summary>${exFig("contoh-baju.jpg", "Contoh foto baju yang terbaca baik: diletakkan rata di permukaan polos")}</details>`}</div>
+      <div class="stack">
+        ${draft.detected ? `<div class="detect" role="status"><i style="background:${draft.hex}"></i><span>Warna terdeteksi: <b>${esc(colorName(draft.hex))}</b>. Kurang pas? Ubah di bawah.</span></div>` : `<p class="small muted">Tanpa foto pun bisa: isi nama dan pilih warnanya manual.</p>`}
+        <label class="field">Nama baju<input type="text" id="nm" maxlength="40" placeholder="Misal: kemeja putih oversize" value="${esc(draft.name)}"></label>
+        <div class="row">
+          <label class="field">Kategori<select id="cat">${CATS.map(c => `<option value="${c}" ${c === draft.cat ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+          <label class="field">Warna<input type="color" id="hex" value="${draft.hex}"></label>
+        </div>
+        <label class="field">Tingkat formalitas: ${FORMAL[draft.f]} (level ${draft.f} dari 5)<input type="range" id="fm" min="1" max="5" step="1" value="${draft.f}"></label>
+        <button class="btn block" data-act="add">Simpan ke lemari</button>
+      </div>
+    </div>
+
+    <h2 style="margin-top:34px">Lemarimu (${S.wardrobe.length})</h2>
+    <div class="chips" role="group" aria-label="Filter kategori">${["Semua", ...CATS].map(c => `<button class="chip" data-f="${c}" aria-pressed="${filter === c}">${c}${c === "Semua" ? "" : " " + catItems(c).length}</button>`).join("")}</div>
+    ${list.length ? `<ul class="items">${list.map(it => `<li class="item"><div class="t">${thumb(it)}</div><div class="meta"><b>${esc(it.name)}</b><span>${esc(colorName(it.hex))} · ${it.cat}</span><span>${fDots(it.formality)}</span>
+      <div class="acts"><span>${it.sample ? `<span class="tag warn">Contoh</span>` : inPalette(it.hex) ? `<span class="ftag">Cocok palet</span>` : ""}</span><button class="iconbtn" data-del="${it.id}" aria-label="Hapus ${esc(it.name)}">${ico("trash")}</button></div></div></li>`).join("")}</ul>`
+      : `<div class="empty"><h3>${S.wardrobe.length ? "Tidak ada item di kategori ini" : "Lemarimu masih kosong"}</h3><p class="small muted">${S.wardrobe.length ? "Tambah baju di kategori ini lewat form di atas." : "Scan minimal 1 atasan, 1 bawahan, dan 1 alas kaki. Atau coba dulu dengan 10 item contoh."}</p>${S.wardrobe.length ? "" : `<button class="btn ghost" data-act="sample">Muat 10 item contoh</button>`}</div>`}
+    ${hasSample ? `<div style="margin-top:14px"><button class="linkbtn plum" data-act="rmsample">Hapus semua item contoh</button></div>` : ""}
+    ${wardrobeReady() ? `<div style="margin-top:20px"><a class="btn block" href="#/match">Lanjut: lihat outfit dari lemarimu</a></div>` : S.wardrobe.length ? `<p class="panel soft small" style="margin-top:16px">Masih kurang: ${missingCats().join(", ").toLowerCase()}. Outfit baru bisa disusun setelah ketiga kategori ada.</p>` : ""}`;
+    if (keepFocus) { const el = $(keepFocus, root); if (el) el.focus(); }
+  };
+  draw();
+  root.onclick = e => {
+    const f = e.target.closest("[data-f]"); if (f) { filter = f.dataset.f; draw(`[data-f="${filter}"]`); return; }
+    const del = e.target.closest("[data-del]");
+    if (del) { const id = +del.dataset.del; S.wardrobe = S.wardrobe.filter(i => i.id !== id); S.favs = S.favs.filter(k => !k.split("|").includes(String(id))); save(); toast("Item dihapus."); draw(); return; }
+    const a = e.target.closest("[data-act]"); if (!a) return;
+    if (a.dataset.act === "sample") {
+      SAMPLES.forEach((s, i) => S.wardrobe.push({ id: Date.now() + i, name: s[0], cat: s[1], hex: s[2], formality: s[3], img: null, sample: true }));
+      save(); toast("10 item contoh dimuat. Hapus kapan saja."); draw();
+    }
+    if (a.dataset.act === "rmsample") { const ids = S.wardrobe.filter(i => i.sample).map(i => String(i.id)); S.wardrobe = S.wardrobe.filter(i => !i.sample); S.favs = S.favs.filter(k => !k.split("|").some(x => ids.includes(x))); save(); toast("Item contoh dihapus."); draw(); }
+    if (a.dataset.act === "add") {
+      const name = draft.name.trim();
+      if (!name) { toast("Isi nama baju dulu."); const n = $("#nm"); n && n.focus(); return; }
+      S.wardrobe.push({ id: Date.now(), name, cat: draft.cat, hex: draft.hex, formality: draft.f, img: draft.img, sample: false });
+      if (save()) { toast(`${name} masuk lemari.`); draft = { img: null, hex: "#e6e3ec", name: "", cat: draft.cat, f: 3, detected: false }; draw(); }
+      else S.wardrobe.pop();
+    }
+  };
+  root.oninput = e => {
+    if (e.target.id === "nm") draft.name = e.target.value;
+    if (e.target.id === "hex") { draft.hex = e.target.value; draft.detected = false; }
+    if (e.target.id === "fm") { draft.f = +e.target.value; e.target.closest(".field").firstChild.textContent = tr(`Tingkat formalitas: ${FORMAL[draft.f]} (level ${draft.f} dari 5)`); }
+  };
+  root.onchange = e => {
+    if (e.target.id === "cat") draft.cat = e.target.value;
+    if (e.target.id === "hex") { const keep = draft.name; draw(); draft.name = keep; }
+    if (e.target.id === "file" && e.target.files[0]) {
+      const f = e.target.files[0], img = new Image(), url = URL.createObjectURL(f);
+      img.onload = () => {
+        const k = Math.min(1, 320 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, c.width, c.height);
+        draft.img = c.toDataURL("image/jpeg", .8); draft.hex = dominant(c); draft.detected = true;
+        URL.revokeObjectURL(url); draw("#nm");
+      };
+      img.onerror = () => toast("Foto tidak bisa dibaca. Coba file JPG atau PNG.");
+      img.src = url;
+    }
+  };
+};
+
+/* ---------- MATCH ---------- */
+VIEWS.match = root => {
+  const draw = () => {
+    if (!wardrobeReady()) {
+      root.innerHTML = `<div class="view-head"><h1>Outfit dari lemarimu</h1></div>
+      <div class="empty"><h3>${S.wardrobe.length ? "Lemari belum lengkap" : "Belum ada baju untuk dipadukan"}</h3><p class="small muted">${S.wardrobe.length ? `Masih kurang: ${missingCats().join(", ").toLowerCase()}.` : "Butuh minimal 1 atasan, 1 bawahan, dan 1 alas kaki."}</p><a class="btn" href="#/scan">Isi lemari sekarang</a></div>${exFig("contoh-outfit.jpg", "Contoh outfit yang disusun dari lemari")}`;
+      return;
+    }
+    if (!byId(S.anchor)) S.anchor = S.wardrobe[0].id;
+    const anchor = byId(S.anchor);
+    const combos = allCombos().filter(c => c.some(i => i.id === anchor.id)).map(c => ({ c, s: scoreCombo(c, null) })).sort((a, b) => b.s - a.s);
+    const top = combos.slice(0, 6), all = allCombos(), good = all.filter(c => scoreCombo(c, null) >= 6).length;
+    const tip = savingTip();
+    root.innerHTML = `<div class="view-head"><p class="eyebrow">Langkah 4 dari 5 · Outfit</p><h1 style="margin-top:4px">Outfit dari lemarimu</h1><p>Pilih satu baju sebagai titik awal, Paletis mencarikan kombinasinya dari baju yang sudah kamu punya.</p><p class="purpose">Ketuk hati untuk menyimpan favorit. Favorit dipakai lebih dulu saat menyusun jadwal.</p></div>
+    <div class="anchors" role="group" aria-label="Pilih item acuan">${S.wardrobe.map(it => `<button class="anchor" data-a="${it.id}" aria-pressed="${it.id === anchor.id}"><div class="t">${thumb(it)}</div><span>${esc(it.name)}</span></button>`).join("")}</div>
+    <h2 style="margin-top:8px">${combos.length} kombinasi ditemukan</h2>
+    <p class="small muted" style="margin-top:4px">Item dipindai: ${anchor.cat} · ${esc(anchor.name)}. Urutan dari yang paling serasi.</p>
+    <ul class="combos">${top.map(({ c }) => {
+      const k = keyOf(c.map(i => i.id)), fav = S.favs.includes(k), match = c.filter(i => inPalette(i.hex)).length, avg = Math.round(c.reduce((a, i) => a + i.formality, 0) / 3);
+      return `<li class="combo"><header><div><span class="tag">${bestStyle(c)}</span><h3>${esc(c[0].name)} + ${esc(c[1].name)}</h3></div>
+        <button class="heart" data-fav="${k}" aria-pressed="${fav}" aria-label="${fav ? "Hapus dari" : "Simpan ke"} favorit: ${esc(c[0].name)} dan ${esc(c[1].name)}">${ico("heart")}</button></header>
+        <div class="trio">${c.map(i => `<figure><div class="t">${thumb(i)}</div><figcaption>${esc(i.name)}</figcaption></figure>`).join("")}</div>
+        <div class="foot"><span><b>Semua sudah kamu punya</b></span><span>${FORMAL[avg]}${S.palette ? ` · ${match} dari 3 cocok palet` : ""}</span></div></li>`;
+    }).join("")}</ul>
+    <div class="panel plum" style="margin-top:18px"><b>Potensi lemarimu</b><p class="small" style="margin-top:4px">${good} dari ${all.length} kombinasi terasa serasi.${S.palette ? "" : " Cek palet warna supaya penilaian makin tepat."}</p></div>
+    ${tip ? `<div class="panel coralbox" style="margin-top:12px"><b>Saran hemat</b><p class="small" style="margin-top:4px;color:#5a1d12">${esc(tip.text)}</p></div>` : ""}
+    <div style="margin-top:20px"><button class="btn block" data-act="week">Buat Jadwal Mingguan</button></div>`;
+  };
+  draw();
+  root.onclick = e => {
+    const a = e.target.closest("[data-a]"); if (a) { S.anchor = +a.dataset.a; save(); const sx = root.querySelector(".anchors").scrollLeft; draw(); root.querySelector(".anchors").scrollLeft = sx; root.querySelector(`[data-a="${S.anchor}"]`).focus({ preventScroll: true }); return; }
+    const f = e.target.closest("[data-fav]");
+    if (f) { const k = f.dataset.fav; S.favs = S.favs.includes(k) ? S.favs.filter(x => x !== k) : [...S.favs, k]; save(); toast(S.favs.includes(k) ? "Disimpan ke favorit." : "Dihapus dari favorit."); const y = scrollY; draw(); scrollTo(0, y); const nf = root.querySelector(`[data-fav="${k}"]`); nf && nf.focus({ preventScroll: true }); return; }
+    if (e.target.closest("[data-act=week]")) { S.schedule = S.schedule || defaultSchedule(); S.schedule.forEach(d => { if (!d.locked) d.combo = null; }); genSchedule(); toast("Jadwal minggu ini dibuat dari favorit dan kombinasi terbaik."); go("jadwal"); }
+  };
+};
+
+/* ---------- JADWAL ---------- */
+VIEWS.jadwal = root => {
+  const draw = () => {
+    if (!wardrobeReady()) {
+      root.innerHTML = `<div class="view-head"><h1>Jadwal outfit minggu ini</h1></div><div class="empty"><h3>Lemari belum cukup untuk dijadwalkan</h3><p class="small muted">${S.wardrobe.length ? `Masih kurang: ${missingCats().join(", ").toLowerCase()}.` : "Butuh minimal 1 atasan, 1 bawahan, dan 1 alas kaki."}</p><a class="btn" href="#/scan">Isi lemari dulu</a></div>`;
+      return;
+    }
+    const wk = weekDates()[0].toDateString();
+    if (S.scheduleWeek !== wk) { S.scheduleWeek = wk; S.schedule = null; }
+    if (!S.schedule || !S.schedule.some(d => resolve(d.combo))) genSchedule();
+    S.schedule.forEach((d, i) => { if (!resolve(d.combo)) { d.locked = false; genSchedule(i); } });
+    const dates = weekDates(), left = S.schedule.filter(d => !d.locked).length;
+    root.innerHTML = `<div class="view-head"><p class="eyebrow">Langkah 5 dari 5 · Jadwal</p><h1 style="margin-top:4px">Jadwal outfit minggu ini</h1><p>Pilih acara tiap hari, Paletis menyesuaikan tingkat formalitas outfitnya.</p></div>
+    <button class="btn coral block" data-act="shuffle" ${left ? "" : "disabled"}>${ico("shuffle")}Shuffle Seminggu</button>
+    <p class="small muted" style="margin-top:10px">Ketuk ikon gembok untuk mengunci outfit harian favoritmu. Yang terkunci tidak ikut diacak.</p>
+    <ol class="week">${S.schedule.map((d, i) => {
+      const it = resolve(d.combo), dt = dates[i];
+      return `<li class="day ${d.locked ? "locked" : ""}"><div class="date">${DAYS[i].slice(0, 3).toUpperCase()}<span>${dt.getDate()}</span></div>
+        <div><label class="sr" for="ev${i}">Acara hari ${DAYS[i]}</label><select id="ev${i}" data-ev="${i}" ${d.locked ? "disabled" : ""}>${Object.keys(EVENTS).map(e => `<option value="${e}" ${e === d.event ? "selected" : ""}>${e}</option>`).join("")}</select>
+        <div class="look"><div class="minis">${it.map(x => `<div class="t">${thumb(x)}</div>`).join("")}</div><b>${esc(it[0].name)} + ${esc(it[1].name)}<small>${esc(it[2].name)}</small></b></div>
+        <button class="rr" data-rr="${i}" ${d.locked ? "disabled" : ""} aria-label="Acak ulang outfit hari ${DAYS[i]}">Ganti outfit</button></div>
+        <button class="iconbtn" data-lock="${i}" aria-pressed="${d.locked}" aria-label="${d.locked ? "Buka kunci" : "Kunci"} outfit hari ${DAYS[i]}">${ico(d.locked ? "lock" : "unlock")}</button></li>`;
+    }).join("")}</ol>
+    <div style="margin-top:20px"><button class="btn dark block" data-act="done">${ico("check")}Selesai</button></div>`;
+  };
+  draw();
+  const keep = sel => { const y = scrollY; draw(); scrollTo(0, y); const el = $(sel, root); el && el.focus({ preventScroll: true }); };
+  root.onclick = e => {
+    const l = e.target.closest("[data-lock]");
+    if (l) { const i = +l.dataset.lock; S.schedule[i].locked = !S.schedule[i].locked; save(); keep(`[data-lock="${i}"]`); return; }
+    const r = e.target.closest("[data-rr]");
+    if (r) { const i = +r.dataset.rr; genSchedule(i); keep(`[data-rr="${i}"]`); return; }
+    const a = e.target.closest("[data-act]"); if (!a) return;
+    if (a.dataset.act === "shuffle") { S.schedule.forEach(d => { if (!d.locked) d.combo = null; }); genSchedule(); toast("Jadwal sudah diacak. Yang terkunci tidak berubah."); keep("[data-act=shuffle]"); }
+    if (a.dataset.act === "done") { save(); toast("Jadwal minggu ini tersimpan."); go("home"); }
+  };
+  root.onchange = e => {
+    if (e.target.dataset.ev != null) { const i = +e.target.dataset.ev; S.schedule[i].event = e.target.value; genSchedule(i); keep(`#ev${i}`); }
+  };
+};
+
+route();
+setLang(LANG);
+</script>
+</body>
+</html>
