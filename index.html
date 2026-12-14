@@ -147,7 +147,7 @@ h1:focus{outline:none}
 .numlist{list-style:none;margin:0;padding:0}
 .numlist li{display:grid;grid-template-columns:30px 1fr;gap:12px;margin-top:14px}
 .numlist .b{width:28px;height:28px;border-radius:var(--r-sm);background:var(--teal-soft);color:var(--teal);font-weight:700;display:grid;place-items:center}
-.cam{position:relative;width:100%;aspect-ratio:3/4;max-height:68vh;margin:0 auto;background:#e6e3ec;border-radius:var(--r-card);overflow:hidden}
+.cam{position:relative;width:min(100%,51vh);aspect-ratio:3/4;margin:0 auto;background:#e6e3ec;border-radius:var(--r-card);overflow:hidden}
 .cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
 .cam .g{position:absolute;display:grid;place-items:center;font-size:.78rem;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65);border:2px dashed #fff;pointer-events:none}
 .cam .g-face{left:7%;top:25%;width:50%;height:42%;border-radius:50%}
@@ -595,7 +595,7 @@ const EN = {
   "Persiapan":"Preparation","Foto":"Photo","Kalibrasi":"Calibration","Hasil":"Result","Pilih manual":"Manual pick",
   "Wajah":"Face","Kertas putih":"White paper","Membuka kamera...":"Opening camera...","Pegang kertas di samping wajah. Pastikan seluruh sisi kertas masuk kotak.":"Hold the paper next to your face. Make sure every edge of the paper is inside the box.",
   "Ambil foto":"Take photo","Kertas tidak terlihat jelas?":"Can't see the paper clearly?","Dekatkan kertas ke wajah, pastikan semua sisinya masuk kotak, dan hindari bayangan di atas kertas. Gunakan kertas yang tidak kusut.":"Move the paper closer to your face, make sure all edges are in the box, and avoid shadows on the paper. Use paper that isn't crumpled.",
-  "Unggah foto":"Upload photo","Foto tidak bisa dibaca":"Photo can't be read","Gunakan file JPG atau PNG, lalu coba lagi.":"Use a JPG or PNG file, then try again.","Kertas belum terlihat":"Paper not detected", "Pakai kertas yang benar-benar putih, hadapkan ke cahaya, lalu coba lagi.":"Use truly white paper, face it toward the light, then try again.",
+  "Unggah foto":"Upload photo","Foto tidak bisa dibaca":"Photo can't be read","Gunakan file JPG atau PNG, lalu coba lagi.":"Use a JPG or PNG file, then try again.","Kertas belum terlihat":"Paper not detected",
   "Dekatkan kertas ke wajah, pastikan semua sisinya masuk kotak, dan hindari bayangan di atas kertas.":"Move the paper closer to your face, make sure all edges are in the box, and avoid shadows on the paper.",
   "Wajah terlalu gelap":"Face is too dark","Hadapkan wajah ke jendela atau lampu supaya warna kulit terbaca.":"Face a window or lamp so your skin tone can be read.",
   "Browser ini tidak mendukung kamera. Gunakan tombol Unggah foto.":"This browser doesn't support the camera. Use the Upload photo button.",
@@ -984,14 +984,14 @@ function analyze(canvas, root) {
   const ctx = canvas.getContext("2d");
   // Layout A: face left, paper right. Layout B is the mirror, so uploaded photos work in either orientation.
   const lay = mir => { const fx = (a, b) => mir ? [1 - b, 1 - a] : [a, b]; const p = fx(.67, .89), f = fx(.23, .41); return { paper: [p[0], .35, p[1], .59], face: [f[0], .38, f[1], .52] }; };
-  const okPaper = s => s.lum > 95 && s.sd < 30 && (Math.max(s.r, s.g, s.b) - Math.min(s.r, s.g, s.b)) < 75;
-  let L = lay(false), ps = stats(ctx, ...L.paper);
-  if (!okPaper(ps)) { const L2 = lay(true), ps2 = stats(ctx, ...L2.paper); if (okPaper(ps2)) { L = L2; ps = ps2; } }
-  if (!okPaper(ps)) { sc.err = { t: "Kertas belum terlihat", d: "Dekatkan kertas ke wajah, pastikan semua sisinya masuk kotak, dan hindari bayangan di atas kertas." }; drawWarna(root); return; }
-  const fs = stats(ctx, ...L.face);
+  // Kertas: cukup terang, rata, tidak silau, tidak terlalu berwarna, dan 15% lebih terang dari kulit.
+  const okPaper = (s, f) => s.lum >= 140 && s.lum >= f.lum * 1.15 && s.sd < 30 && (Math.max(s.r, s.g, s.b) - Math.min(s.r, s.g, s.b)) < 75 && !(s.r >= 252 && s.g >= 252 && s.b >= 252);
+  // Kulit selalu sedikit lebih merah daripada biru; kalau tidak, area itu bukan wajah.
+  const read = mir => { const L = lay(mir), p = stats(ctx, ...L.paper), f = stats(ctx, ...L.face); return { p, f, ok: okPaper(p, f) && f.r >= f.b * 1.02 }; };
+  let rd = read(false); if (!rd.ok) { const alt = read(true); if (alt.ok) rd = alt; }
+  if (!rd.ok) { sc.err = { t: "Kertas belum terlihat", d: "Dekatkan kertas ke wajah, pastikan semua sisinya masuk kotak, dan hindari bayangan di atas kertas." }; drawWarna(root); return; }
+  const ps = rd.p, fs = rd.f;
   if (fs.lum < 40) { sc.err = { t: "Wajah terlalu gelap", d: "Hadapkan wajah ke jendela atau lampu supaya warna kulit terbaca." }; drawWarna(root); return; }
-  // Kertas putih harus cukup terang dan jelas lebih terang dari kulit (aturan Q3.04).
-  if (ps.lum < 140 || ps.lum < fs.lum * 1.15) { sc.err = { t: "Kertas belum terlihat", d: "Pakai kertas yang benar-benar putih, hadapkan ke cahaya, lalu coba lagi." }; drawWarna(root); return; }
   const gain = [ps.r, ps.g, ps.b].map(v => Math.max(.6, Math.min(2.2, 238 / v)));
   const cr = Math.min(255, fs.r * gain[0]), cg = Math.min(255, fs.g * gain[1]), cb = Math.min(255, fs.b * gain[2]);
   const [Ls, a, b] = rgb2lab(cr, cg, cb);
